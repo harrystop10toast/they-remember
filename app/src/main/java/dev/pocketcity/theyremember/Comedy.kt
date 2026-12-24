@@ -109,7 +109,7 @@ class Comedy(private val root: Entity, palette: Palette, private val sfx: Sfx) {
             world.gusOnGuard || swingLeft > 0f -> {
                 val swing = sin(swingLeft / 0.7f * PI.toFloat()) * 2.2f
                 val jump = sin((swingLeft / 0.7f).coerceIn(0f, 1f) * PI.toFloat()) * 0.07f
-                umbrella.at(body.x - 0.030f, body.y + jump + 0.020f, body.z + 0.012f).rolled(swing + 0.12f)
+                umbrella.scaled(0.65f, 0.65f, 0.65f).at(body.x - 0.020f, body.y + jump + 0.012f, body.z + 0.008f).rolled(swing + 0.12f)
             }
             world.umbrellaDropped -> umbrella.at(0.15f, 0.050f, 0.175f).rolled(1.9f)
             world.gusRetired -> umbrella.at(0.085f, 0.004f, 0.165f).rolled(0.35f)

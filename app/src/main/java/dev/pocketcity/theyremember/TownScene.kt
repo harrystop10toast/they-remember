@@ -45,6 +45,8 @@ class TownScene(private val sfx: Sfx) {
     private val cake: Entity
     private val statue = root.group(Rules.STATUE_X, 0f, 0.20f)
     private val particles = Particles(root, palette)
+    private val traffic = Traffic(root, palette, particles, sfx)
+    val citizens = Citizens(root, palette, sfx).also { traffic.onCrash = it::crash }
     private val doorAngle = HashMap<Building, Float>()
     private val ghost: Entity by lazy { cakeModel(root.group()) }
     private var peeker: ResidentId? = null
@@ -298,6 +300,8 @@ class TownScene(private val sfx: Sfx) {
         rays.rolled(time * 0.25f)
         drawDoors(world, dt)
         drawWeather(world)
+        traffic.update(dt)
+        citizens.update(dt)
         particles.update(dt)
         residents.forEach { (id, view) -> view.draw(world[id], world, dt, random, comedy.mark(id)) }
         ghost.enabled = cakeGhost != null

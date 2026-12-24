@@ -36,9 +36,9 @@ import kotlin.random.Random
 const val TAG = "TheyRemember"
 
 // Must match the default container size in AndroidManifest.xml.
-private val VOLUME_W = 1600.dp
-private val VOLUME_H = 1100.dp
-private val VOLUME_D = 1200.dp
+private val VOLUME_W = 4600.dp
+private val VOLUME_H = 1300.dp
+private val VOLUME_D = 3200.dp
 
 private fun clockText(world: World): String {
     val minutes = ((world.hour % 1f) * 6).toInt() * 10
@@ -53,8 +53,10 @@ fun TownVolume() {
     val width = converter.dpToLength(VOLUME_W, LengthUnit.Meters)
     val height = converter.dpToLength(VOLUME_H, LengthUnit.Meters)
     val depth = converter.dpToLength(VOLUME_D, LengthUnit.Meters)
-    val rootScale = minOf(width / 1.30f, height / 0.80f, depth / 0.90f)
+    val rootScale = minOf(width / 4.20f, height / 0.85f, depth / 3.20f)
     val groundY = -height / 2 + 0.05f * height
+    // The city grows backwards from the square, so its middle is not the middle of the volume.
+    val cityZ = -(CITY_FRONT + CITY_BACK) / 2 * rootScale
 
     val sfx = remember { Sfx() }
     val scene = remember { TownScene(sfx) }
@@ -170,12 +172,12 @@ fun TownVolume() {
         initial = { content, attachments ->
             Log.i(TAG, "town added rootScale=$rootScale")
             scene.root.components[TransformComponent::class.java]?.apply {
-                setPosition(Vector3(0f, groundY, 0f))
+                setPosition(Vector3(0f, groundY, cityZ))
                 setScaleVector(Vector3(rootScale, rootScale, rootScale))
             }
             content.addEntity(scene.root)
             attachments.entity("hud")?.let { panel ->
-                panel.at(0f, groundY + 0.028f * rootScale, 0.45f * rootScale)
+                panel.at(0f, groundY + 0.028f * rootScale, cityZ + 0.45f * rootScale)
                 content.addEntity(panel)
             }
             scene.root.addChild(paper.root)
@@ -190,6 +192,13 @@ fun TownVolume() {
                     panel.enabled = false
                     scene.root.addChild(panel)
                     scene.comedy.panels[i] = panel
+                }
+            }
+            for (i in 0 until Citizens.SLOTS) {
+                attachments.entity("citizen:$i")?.let { panel ->
+                    panel.enabled = false
+                    scene.root.addChild(panel)
+                    scene.citizens.panels[i] = panel
                 }
             }
             ResidentId.entries.forEach { id ->
@@ -221,6 +230,9 @@ fun TownVolume() {
             }
             for (i in 0..2) {
                 AttachmentPanel(id = "card:$i") { scene.comedy.cards[i]?.let { Card(it, 72) } }
+            }
+            for (i in 0 until Citizens.SLOTS) {
+                AttachmentPanel(id = "citizen:$i") { scene.citizens.text[i]?.let { Card(it, 34) } }
             }
             ResidentId.entries.forEach { id ->
                 AttachmentPanel(id = "bubble:${id.name}") {
