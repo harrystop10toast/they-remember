@@ -126,3 +126,16 @@ fun PaperPanel(page: Newspaper.Page, onClose: () -> Unit) {
         Text(page.footer, color = INK, fontSize = 22.sp, textAlign = TextAlign.Center)
     }
 }
+
+/** Today's three requests. Click to fold it away. */
+@Composable
+fun OrdersBoard(orders: List<Orders.Order>, stamps: Int, alert: String?, folded: Boolean, onFold: () -> Unit) {
+    Column(Modifier.clip(RoundedCornerShape(28.dp)).background(CREAM).clickable(onClick = onFold).padding(24.dp)) {
+        Text("Today's orders    Stamps: $stamps", color = INK, fontSize = 30.sp, fontWeight = FontWeight.Bold)
+        alert?.let { Text(it, color = Color(0xFFB3261E), fontSize = 28.sp, fontWeight = FontWeight.Bold) }
+        if (!folded) orders.forEach {
+            val count = if (it.goal > 1) "  (${it.done}/${it.goal})" else ""
+            Text((if (it.finished) "✔  " else "○  ") + it.text + count, color = INK, fontSize = 28.sp)
+        }
+    }
+}

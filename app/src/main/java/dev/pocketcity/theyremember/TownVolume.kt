@@ -63,6 +63,8 @@ fun TownVolume() {
     val bubbles = remember { Bubbles(context).also { scene.onSlam = it::hush } }
     val store = remember { SaveStore(context) }
     val newspaper = remember { Newspaper(context) }
+    val orders = remember { Orders(context, sfx).also { board -> scene.citizens.gazette.onNote = board::on } }
+    val folded = remember { mutableStateOf(false) }
     var sim by remember {
         mutableStateOf(Simulation(Random(System.nanoTime())).also { town -> store.load()?.let(town::restore) })
     }
@@ -149,7 +151,11 @@ fun TownVolume() {
                 bubbles.update(sim.world, dt, if (scene.comedy.cards.any { it != null }) 0.25f else 0f)
                 clock.value = clockText(sim.world)
                 if (sim.world.day != loggedDay) {
-                    if (loggedDay != 0) scene.citizens.gazette.newDay()
+                    if (loggedDay != 0) {
+                        scene.citizens.gazette.newDay()
+                        orders.newDay()
+                        scene.emergencies.expect(orders.wantsFire)
+                    }
                     loggedDay = sim.world.day
                     Log.i(TAG, "day $loggedDay began")
                 }
@@ -189,6 +195,10 @@ fun TownVolume() {
             content.addEntity(scene.root)
             attachments.entity("hud")?.let { panel ->
                 panel.at(0f, groundY + 0.028f * rootScale, cityZ + 0.45f * rootScale)
+                content.addEntity(panel)
+            }
+            attachments.entity("orders")?.let { panel ->
+                panel.at(-0.58f * rootScale, groundY + 0.50f * rootScale, cityZ + 0.20f * rootScale)
                 content.addEntity(panel)
             }
             scene.root.addChild(paper.root)
@@ -231,12 +241,19 @@ fun TownVolume() {
                         bubbles.clear()
                         scene.citizens.forget()
                         scene.builders.reset()
+                        scene.emergencies.reset()
+                        orders.reset()
                         paper.reset()
                         page.value = null
                         sim = Simulation(Random(System.nanoTime()))
                         Log.i(TAG, "new town")
                     },
                     onConfirm = { confirming.value = it })
+            }
+            AttachmentPanel(id = "orders") {
+                OrdersBoard(orders.list, orders.stamps.value, scene.emergencies.alert.value, folded.value) {
+                    folded.value = !folded.value
+                }
             }
             AttachmentPanel(id = "paper") {
                 page.value?.let { PaperPanel(it) { queued.add(GodAction.TapPaper) } }

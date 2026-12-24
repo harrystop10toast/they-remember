@@ -88,6 +88,7 @@ class TownScene(private val sfx: Sfx) {
     /** How much of each story house's roof is where it should be. */
     private val roofsUp = HashMap<Building, Float>()
     val builders = Builders(root, palette, particles, sfx, citizens)
+    val emergencies = Emergencies(root, palette, particles, sfx, citizens, builders)
 
     fun touch(touch: Touch) {
         when (touch) {
@@ -97,6 +98,8 @@ class TownScene(private val sfx: Sfx) {
                     touch.name.startsWith("npc:") -> citizens.tap(index)
                     touch.name.startsWith("car:") -> sfx.play(Sound.HONK, 0.6f)
                     touch.name.startsWith("post:") -> onPost()
+                    touch.name.startsWith("rager:") -> citizens.calmRager()
+                    touch.name.startsWith("truck:") || touch.name.startsWith("bus:") -> sfx.play(Sound.HONK, 0.6f)
                     else -> citizens.gossip(index, Building.entries[index].x)
                 }
                 Log.i(TAG, "touch ${touch.name}")
@@ -167,6 +170,7 @@ class TownScene(private val sfx: Sfx) {
         postOffice()
         traffic.onImpact = citizens::impact
         god.onStorm = builders::storm
+        god.others = emergencies::loose
         builders.add(art.city.blocks.map { block ->
             Builders.Site(block.x, block.z, block.height) { whole ->
                 block.parts.forEach { it.cut(if (whole >= 1f) 10f else block.height * whole) }
@@ -371,6 +375,7 @@ class TownScene(private val sfx: Sfx) {
         citizens.update(dt, particles)
         god.update(dt)
         builders.update(dt)
+        emergencies.update(dt, world.raining)
         particles.update(dt)
         residents.forEach { (id, view) -> view.draw(world[id], world, dt, random, comedy.mark(id)) }
         ghost.enabled = cakeGhost != null

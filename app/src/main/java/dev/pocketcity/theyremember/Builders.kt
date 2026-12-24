@@ -76,26 +76,35 @@ class Builders(
     /** The wind is here this frame. */
     fun storm(x: Float, z: Float) {
         for (site in sites) {
-            if (site.whole < 0.999f || hypot(site.x - x, site.z - z) > 0.15f) continue
-            site.whole = 0.25f + random.nextFloat() * 0.35f
-            site.show(site.whole)
-            val top = site.height * site.whole
-            particles.burst(0x9A948A, site.x, top, site.z, 22, 0.2f, 0.25f)
-            particles.burst(0x8C4A3C, site.x, top, site.z, 10, 0.25f, 0.3f)
-            val heap = site.rubble ?: root.group(site.x, 0f, site.z + 0.07f).also { heap ->
-                repeat(7) {
-                    heap.part(
-                        palette.box(0.022f, 0.012f, 0.018f), palette.lit(if (it % 2 == 0) 0x8E8A82 else 0x7B5E4E),
-                        particles.spread(0.06f), 0.006f + (it % 3) * 0.004f, particles.spread(0.02f)).rolled(particles.spread(0.5f))
-                }
-            }
-            heap.enabled = true
-            site.rubble = heap
-            sfx.play(Sound.CRASH, 0.5f, site.x)
-            citizens.impact(site.x, site.z)
-            citizens.gazette.note(Gazette.Story.BUILDINGS)
-            Log.i(TAG, "building hit at %.2f %.2f".format(site.x, site.z))
+            if (site.whole < 0.999f || site.taken || hypot(site.x - x, site.z - z) > 0.15f) continue
+            wreck(site)
         }
+    }
+
+    /** Somewhere standing and not already in trouble. */
+    fun candidate(like: (Site) -> Boolean): Site? =
+        sites.filter { it.whole >= 0.999f && !it.taken && like(it) }.randomOrNull(random)
+
+    /** Knocks the top off and leaves rubble for a crew to find. */
+    fun wreck(site: Site) {
+        site.whole = 0.25f + random.nextFloat() * 0.35f
+        site.show(site.whole)
+        val top = site.height * site.whole
+        particles.burst(0x9A948A, site.x, top, site.z, 22, 0.2f, 0.25f)
+        particles.burst(0x8C4A3C, site.x, top, site.z, 10, 0.25f, 0.3f)
+        val heap = site.rubble ?: root.group(site.x, 0f, site.z + 0.07f).also { heap ->
+            repeat(7) {
+                heap.part(
+                    palette.box(0.022f, 0.012f, 0.018f), palette.lit(if (it % 2 == 0) 0x8E8A82 else 0x7B5E4E),
+                    particles.spread(0.06f), 0.006f + (it % 3) * 0.004f, particles.spread(0.02f)).rolled(particles.spread(0.5f))
+            }
+        }
+        heap.enabled = true
+        site.rubble = heap
+        sfx.play(Sound.CRASH, 0.5f, site.x)
+        citizens.impact(site.x, site.z)
+        citizens.gazette.note(Gazette.Story.BUILDINGS)
+        Log.i(TAG, "building hit at %.2f %.2f".format(site.x, site.z))
     }
 
     fun update(dt: Float) {

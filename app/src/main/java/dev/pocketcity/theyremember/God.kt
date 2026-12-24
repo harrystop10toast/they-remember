@@ -23,6 +23,8 @@ interface Loose {
     val z: Float
     /** While true its owner leaves it alone. */
     var loose: Boolean
+    /** Slid about the table instead of lifted: dragging up takes it further away. */
+    val flat: Boolean get() = false
     fun place(x: Float, y: Float, z: Float, spin: Float)
     /** Back on the ground; [speed] is how hard it hit. */
     fun landed(speed: Float)
@@ -44,7 +46,7 @@ class God(
     private val root: Entity, private val palette: Palette, private val particles: Particles,
     private val sfx: Sfx, private val citizens: Citizens, private val traffic: Traffic,
 ) {
-    private class Flight(val thing: Loose) {
+    private class Flight(val thing: Loose, val name: String = "") {
         var x = thing.x
         var y = thing.y
         var z = thing.z
@@ -59,9 +61,12 @@ class God(
     private val random = Random(61)
     /** Called every frame a typhoon is blowing, with where it is. */
     var onStorm: (Float, Float) -> Unit = { _, _ -> }
+    /** Vehicles that belong to the emergencies. */
+    var others: (String) -> Loose? = { null }
     private var held: Flight? = null
     private var startX = 0f
     private var startY = 0f
+    private var startZ = 0f
     private var stillFor = 0f
     private var moved = false
     private val flying = mutableListOf<Flight>()
@@ -93,6 +98,7 @@ class God(
     }
 
     private fun thing(name: String): Loose? {
+        others(name)?.let { return it }
         val index = name.substringAfter(':').toIntOrNull() ?: return null
         return if (name.startsWith("npc:")) citizens.loose(index) else traffic.loose(index)
     }
@@ -103,9 +109,10 @@ class God(
         flying.removeAll { it.thing === thing }
         thing.loose = true
         citizens.grabbed(thing)
-        held = Flight(thing).also {
+        held = Flight(thing, name).also {
             startX = it.x
             startY = maxOf(it.y, 0.06f)
+            startZ = it.z
             it.y = startY
         }
         stillFor = 0f
@@ -121,6 +128,13 @@ class God(
     fun carry(dx: Float, dy: Float) {
         val it = held ?: return
         val x = (startX + dx).coerceIn(-CITY_HALF + 0.05f, CITY_HALF - 0.05f)
+        if (it.thing.flat) {
+            it.x = x
+            it.y = 0.05f
+            it.z = (startZ - dy * 3f).coerceIn(CITY_BACK + 0.05f, CITY_FRONT - 0.05f)
+            stillFor = 0f
+            return
+        }
         val y = (startY + dy).coerceIn(0f, 0.55f)
         // Remembered so that letting go while moving throws.
         val gap = maxOf(stillFor, 1f / 60f)
@@ -135,6 +149,13 @@ class God(
     fun letGo(cancelled: Boolean) {
         val it = held ?: return
         held = null
+        if (it.thing.flat) {
+            it.thing.place(it.x, 0f, it.z, 0f)
+            it.thing.loose = false
+            it.thing.landed(0f)
+            sfx.play(Sound.SLAM, 0.3f, it.x)
+            return
+        }
         if (cancelled || stillFor > 0.18f || !moved) {
             it.vx = 0f
             it.vy = 0f
@@ -145,7 +166,10 @@ class God(
         it.vz = -maxOf(0f, it.vy) * 0.6f
         val thrown = hypot(it.vx, it.vy) > 0.35f
         citizens.remember(it.thing, thrown)
-        citizens.deed(if (thrown) { if (it.thing is Citizens.Townsperson) Deed.THREW_PERSON else Deed.THREW_CAR } else Deed.GENTLE)
+        // Handling the fire engine and the bus is help, not mischief.
+        if (others(it.name) == null) {
+            citizens.deed(if (thrown) { if (it.thing is Citizens.Townsperson) Deed.THREW_PERSON else Deed.THREW_CAR } else Deed.GENTLE)
+        }
         if (thrown) sfx.play(Sound.BOING, 0.8f, it.x)
         Log.i(TAG, "let go thrown=$thrown v=%.2f %.2f".format(it.vx, it.vy))
         flying.add(it)

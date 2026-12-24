@@ -31,7 +31,7 @@ class GodHand {
     private val touches = mutableListOf<Touch>()
 
     fun takeTouches() = touches.toList().also { touches.clear() }
-    private val cityThing get() = target.startsWith("npc:") || target.startsWith("car:")
+    private val cityThing get() = listOf("npc:", "car:", "truck:", "bus:").any { target.startsWith(it) }
 
     /** Town units per dp of pointer movement. */
     var townPerDp = 0f
@@ -80,7 +80,7 @@ class GodHand {
 
     private fun tap() {
         resident()?.let { return add(GodAction.Tap(it)) }
-        if (cityThing || target.startsWith("gossip:") || target.startsWith("post:")) touches.add(Touch.Tap(target))
+        if (cityThing || target.startsWith("gossip:") || target.startsWith("post:") || target.startsWith("rager:")) touches.add(Touch.Tap(target))
         if (target == "paper") add(GodAction.TapPaper)
         if (target == "cloud") add(GodAction.TapCloud)
         if (target == "sun") add(GodAction.SunGrab)
