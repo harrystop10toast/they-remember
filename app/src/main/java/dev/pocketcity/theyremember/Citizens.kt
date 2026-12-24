@@ -174,6 +174,7 @@ class Citizens(private val root: Entity, private val palette: Palette, private v
         rager.arm.part(palette.box(0.015f, 0.015f, 0.030f), palette.lit(0xE8BC72), 0f, -0.022f, 0.062f)
         rager.body.enabled = false
         other.body.enabled = false
+        rager.body.handle("rager:0", 0.07f, 0.11f, 0.07f, 0.045f)
 
         // Pavements round the square first (the ones you can see), then out across the city.
         val near = listOf(
@@ -290,7 +291,10 @@ class Citizens(private val root: Entity, private val palette: Palette, private v
             person.feeling -= 2
             person.throws++
             gazette.note(Gazette.Story.THROWN, person.name)
-        } else if (person.feeling < 0) person.feeling++ else person.feeling = minOf(2, person.feeling + 1)
+        } else {
+            gazette.note(Gazette.Story.GENTLE)
+            if (person.feeling < 0) person.feeling++ else person.feeling = minOf(2, person.feeling + 1)
+        }
     }
 
     fun rescued(thing: Loose) {
@@ -367,6 +371,7 @@ class Citizens(private val root: Entity, private val palette: Palette, private v
         val window = windows[index % windows.size]
         window.x = x
         window.z = -0.15f
+        gazette.note(Gazette.Story.GOSSIP)
         say(window, "(through a window) $line", 3.5f, urgent = true)
     }
 
@@ -463,6 +468,15 @@ class Citizens(private val root: Entity, private val palette: Palette, private v
         rally.clear()
     }
 
+    /** The hand has put a finger on the one with the bat. */
+    fun calmRager() {
+        if (rage <= 4f || arrested) return
+        rage = 4f
+        arrested = true
+        gazette.note(Gazette.Story.STOPPED_RAGE, rageName)
+        say(rager, "$rageName: Sorry. Sorry! Putting it down.", 3f, urgent = true)
+    }
+
     /** Two cars have met. [wx], [wz] is the reckless one, [hx], [hz] the one it hit. */
     fun crash(wx: Float, wz: Float, hx: Float, hz: Float) {
         // Everyone stands on the side of the road next to the square, where they can be seen.
@@ -537,7 +551,7 @@ class Citizens(private val root: Entity, private val palette: Palette, private v
             person.figure.walk(home.x1 + (home.x2 - home.x1) * t, home.z1 + (home.z2 - home.z1) * t, 0.25f, dt, 0f)
             return
         }
-        val speed = if (person.kind.onCrash == OnCrash.FLEE || person.kind.onCrash == OnCrash.POLICE) 0.22f else 0.12f
+        val speed = when (person.kind.onCrash) { OnCrash.FLEE -> 0.22f; OnCrash.POLICE -> 0.07f; else -> 0.12f }
         val bob = abs(sin(clock * 20f)) * 0.004f
         if (person.figure.walk(person.goalX, person.goalZ, speed, dt, bob) && !person.spoke) {
             person.spoke = true
