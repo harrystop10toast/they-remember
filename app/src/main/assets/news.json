@@ -1,0 +1,78 @@
+{
+ "headlines": {
+  "STATUE": [
+   "TOWN UNVEILS STATUE OF GIANT HAND",
+   "A HAND IN STONE. NOBODY OBJECTS.",
+   "SIX RESIDENTS AGREE ON SOMETHING"
+  ],
+  "FOUNTAIN": [
+   "GIANT HAND DUNKS {name}",
+   "{name} TAKES UNPLANNED BATH",
+   "FOUNTAIN CLAIMS {name}"
+  ],
+  "APOLOGY": [
+   "HAND BRINGS CAKE. MOTIVE UNCLEAR.",
+   "{name} TASTES PEACE OFFERING",
+   "CAKE ENDS LOCKDOWN. CRUMBS REMAIN."
+  ],
+  "DATE": [
+   "{name} AND THEO SPOTTED TOGETHER",
+   "BAKER AND FLORIST SHARE EVENING",
+   "ROMANCE BLOOMS. {name} BLUSHES."
+  ],
+  "BOAT": [
+   "{name} SAILS UMBRELLA WITH DIGNITY",
+   "FIRST VOYAGE OF THE GOOD BROLLY",
+   "{name} DECLINES TO GET WET"
+  ],
+  "PERFECT_DIVE": [
+   "{name} SCORES PERFECT TEN",
+   "FLAWLESS DIVE BY {name}",
+   "EVEN GUS CALLS {name}'S DIVE FINE"
+  ],
+  "DIVE": [
+   "{name} LEAPS INTO FOUNTAIN ON PURPOSE",
+   "{name} MAKES A SPLASH",
+   "DIVING DECLARED A SPORT BY {name}"
+  ],
+  "BLOCKED": [
+   "UMBRELLA SAVES {name}",
+   "BOING! {name} STAYS DRY",
+   "GUS SWATS {name} TO SAFETY"
+  ],
+  "WISH": [
+   "SECRET WISH OF {name} COMES TRUE",
+   "{name} SEEN SMILING. WHY?",
+   "GOOD DAY REPORTED BY {name}"
+  ],
+  "RAIN": [
+   "WATER FALLS FROM SKY",
+   "SUDDEN RAIN. AWNINGS POPULAR.",
+   "CLOUD BEHAVES SUSPICIOUSLY"
+  ],
+  "CAKE": [
+   "{name} EATS MYSTERY CAKE",
+   "FREE CAKE: {name} ASKS NO QUESTIONS",
+   "CAKE FOUND. {name} HELPS."
+  ],
+  "QUIET": [
+   "NOTHING HAPPENED. EXPERTS WORRIED.",
+   "QUIET DAY. TOO QUIET.",
+   "NO NEWS. PAPER PRINTED ANYWAY."
+  ]
+ },
+ "footers": [
+  "Weather: up there, somewhere.",
+  "Lost: one left sock. Ask at the library.",
+  "Bakery: the buns are still warm.",
+  "The Crumb is printed on recycled crumbs.",
+  "Do not stare at the sky. It may stare back.",
+  "Flower shop: tulips, two for a smile.",
+  "Post is late. The postman blames the sky.",
+  "Cafe: dare you to try the triple roast.",
+  "Song of the day: the one stuck in your head.",
+  "Correction: yesterday was also a day.",
+  "Ducks wanted for fountain. No divers.",
+  "If you read this, you are very small."
+ ]
+}

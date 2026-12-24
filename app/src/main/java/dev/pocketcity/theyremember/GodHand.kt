@@ -66,6 +66,7 @@ class GodHand {
 
     private fun tap() {
         resident()?.let { return add(GodAction.Tap(it)) }
+        if (target == "paper") add(GodAction.TapPaper)
         if (target == "cloud") add(GodAction.TapCloud)
         if (target == "sun") add(GodAction.SunGrab)
         if (target.startsWith("roof:")) add(GodAction.TapRoof(Building.valueOf(target.removePrefix("roof:"))))

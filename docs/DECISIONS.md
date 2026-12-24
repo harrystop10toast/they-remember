@@ -61,3 +61,12 @@ Gate evidence: `docs/evidence/m4-story.mp4` (no sound) and `m4-story.log`, playe
 - Dev commands `gus_guard`, `bonk`, `boat`, `dive_10` set up each result. They exist only in `-PdevTools=true` builds.
 
 **Gate still open:** boat, dive and bonk were run through the dev commands, not by hand. The plain dunk was done with pointer input in the story run. Gus's miss and the retired umbrella have not been looked at. The user has not yet judged whether it is funny.
+
+## M6 to M8
+
+- The town is saved to `town.json` at 06:00, every 15 seconds, and when the app is paused or closed. Pressing Home did not pause the app in the emulator, hence the timer. A cake, a fall or a hiding spell is not saved.
+- The guide and the clock share one front panel. While the guide is up it covers part of the front of the plaza.
+- Restart asks first, with "No" where "Restart" was, so a double press is harmless.
+- Icon drawn in code, layers made with `pico-cli project icon create`.
+- `pico-cli perf live run`, emulator, 20 s: system renderer (SPR) 26 to 63 fps at first. After thinning the cobbles and lawn flowers it ran 45 to 64 fps, mostly about 60. These are emulator results, not headset results; app FPS was not reported.
+- **Gates still open:** M6 (six wishes by hand), M7 (a new player finishes the guide), and M8 items in `SUBMISSION.md`.

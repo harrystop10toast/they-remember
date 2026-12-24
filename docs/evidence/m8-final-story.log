@@ -1,0 +1,78 @@
+--------- beginning of main
+12-24 11:36:07.360 18796 18796 I TheyRemember: town added rootScale=0.9846154
+12-24 11:36:07.449 18796 18796 I TheyRemember: day 1 began
+12-24 11:36:15.438 18796 18796 I TheyRemember: bubble BEX: Slow day. Somebody do a flip.
+12-24 11:36:20.474 18796 18796 I TheyRemember: god Tap(who=GUS)
+12-24 11:36:20.500 18796 18796 I TheyRemember: sound POP
+12-24 11:36:20.503 18796 18796 I TheyRemember: bubble GUS: My feet vote for bedtime.
+12-24 11:36:21.871 18796 18796 I TheyRemember: god Grab(who=GUS)
+12-24 11:36:21.897 18796 18796 I TheyRemember: sound LIFT
+12-24 11:36:22.094 18796 18796 I TheyRemember: bubble GUS: Put. Me. Down.
+12-24 11:36:22.472 18796 18796 I TheyRemember: saved t=5.999906
+12-24 11:36:23.471 18796 18796 I TheyRemember: bubble WREN: The clouds are in B flat.
+12-24 11:36:23.997 18796 18796 I TheyRemember: god Release(cancelled=false)
+12-24 11:36:24.338 18796 18796 I TheyRemember: event Splash(who=GUS)
+12-24 11:36:24.351 18796 18796 I TheyRemember: sound SPLASH
+12-24 11:36:24.739 18796 18796 I TheyRemember: bubble GUS: Forty years dry. Forty!
+12-24 11:36:25.658 18796 18796 I TheyRemember: bubble THEO: Did you see that, Fern?
+12-24 11:36:30.155 18796 18796 I TheyRemember: god SunGrab
+12-24 11:36:30.157 18796 18796 I TheyRemember: event Hid(who=GUS)
+12-24 11:36:30.159 18796 18796 I TheyRemember: bubble GUS: No post today. Go away.
+12-24 11:36:31.468 18796 18796 I TheyRemember: bubble WREN: My song needs a bridge.
+12-24 11:36:31.544 18796 18796 I TheyRemember: god SunGrab
+12-24 11:36:32.436 18796 18796 I TheyRemember: sound CRICKETS
+12-24 11:36:37.475 18796 18796 I TheyRemember: saved t=18.710993
+12-24 11:36:47.416 18796 18796 I TheyRemember: day 2 began
+12-24 11:36:47.417 18796 18796 I TheyRemember: saved t=24.002129
+12-24 11:36:56.161 18796 18796 I TheyRemember: event CameOut(who=GUS)
+12-24 11:37:02.413 18796 18796 I TheyRemember: event PaperDelivered(paper=Paper(day=2, lead=Story(kind=FOUNTAIN, who=GUS, headline=2), second=null, footer=8))
+12-24 11:37:02.418 18796 18796 I TheyRemember: sound RUSTLE
+12-24 11:37:02.429 18796 18796 I TheyRemember: bubble GUS: I know what you did.
+12-24 11:37:02.468 18796 18796 I TheyRemember: saved t=26.008652
+12-24 11:37:03.462 18796 18796 I TheyRemember: bubble WREN: The clouds are in B flat.
+12-24 11:37:11.256 18796 18796 I TheyRemember: god TapRoof(building=LIBRARY)
+12-24 11:37:11.268 18796 18796 I TheyRemember: sound POP
+12-24 11:37:11.268 18796 18796 I TheyRemember: event Screamed(who=GUS)
+12-24 11:37:11.268 18796 18796 I TheyRemember: event LookedUp(who=OLA)
+12-24 11:37:11.539 18796 18796 I TheyRemember: bubble BEX: Bet you can't catch me.
+12-24 11:37:11.666 18796 18796 I TheyRemember: sound SCREAM
+12-24 11:37:12.262 18796 18796 I TheyRemember: event Warned
+12-24 11:37:12.262 18796 18796 I TheyRemember: event Hid(who=MINA)
+12-24 11:37:12.262 18796 18796 I TheyRemember: event Hid(who=THEO)
+12-24 11:37:12.262 18796 18796 I TheyRemember: event Hid(who=GUS)
+12-24 11:37:12.262 18796 18796 I TheyRemember: event Hid(who=OLA)
+12-24 11:37:12.263 18796 18796 I TheyRemember: event Hid(who=BEX)
+12-24 11:37:12.263 18796 18796 I TheyRemember: event Hid(who=WREN)
+12-24 11:37:12.373 18796 18796 I TheyRemember: sound SLAM
+12-24 11:37:12.381 18796 18796 I TheyRemember: sound SLAM
+12-24 11:37:12.922 18796 18796 I TheyRemember: bubble GUS: AAAH! THE HAND!
+12-24 11:37:13.849 18796 18796 I TheyRemember: bubble MINA: I'm locking... everything...
+12-24 11:37:14.510 18796 18796 I TheyRemember: sound SLAM
+12-24 11:37:15.582 18796 18796 I TheyRemember: sound SLAM
+12-24 11:37:16.132 18796 18796 I TheyRemember: bubble THEO: Indoors, little buds! All of you!
+12-24 11:37:17.025 18796 18796 I TheyRemember: bubble OLA: A thousand hands! Run!
+12-24 11:37:17.526 18796 18796 I TheyRemember: god DropCake(x=-0.32815626)
+12-24 11:37:17.645 18796 18796 I TheyRemember: saved t=28.008514
+12-24 11:37:17.855 18796 18796 I TheyRemember: event CakeLanded(x=-0.32815626)
+12-24 11:37:17.858 18796 18796 I TheyRemember: sound CHIME
+12-24 11:37:20.876 18796 18796 I TheyRemember: event Peeked(who=BEX)
+12-24 11:37:32.645 18796 18796 I TheyRemember: saved t=30.010592
+12-24 11:37:38.432 18796 18796 I TheyRemember: event CakeEaten(who=BEX)
+12-24 11:37:38.444 18796 18796 I TheyRemember: sound SPARKLE
+12-24 11:37:38.444 18796 18796 I TheyRemember: event CameOut(who=MINA)
+12-24 11:37:38.444 18796 18796 I TheyRemember: event CameOut(who=THEO)
+12-24 11:37:38.444 18796 18796 I TheyRemember: event CameOut(who=OLA)
+12-24 11:37:38.444 18796 18796 I TheyRemember: event CameOut(who=WREN)
+12-24 11:37:38.452 18796 18796 I TheyRemember: bubble BEX: It's safe, you big chickens!
+12-24 11:37:42.454 18796 18796 I TheyRemember: event CameOut(who=GUS)
+12-24 11:37:43.625 18796 18796 I TheyRemember: bubble MINA: Theo's flowers look... nice.
+12-24 11:37:47.685 18796 18796 I TheyRemember: saved t=32.014896
+12-24 11:37:51.649 18796 18796 I TheyRemember: bubble WREN: My song needs a bridge.
+12-24 11:37:55.029 18796 18796 I TheyRemember: event Slice(who=GUS)
+12-24 11:37:55.032 18796 18796 I TheyRemember: sound CHOMP
+12-24 11:37:55.033 18796 18796 I TheyRemember: bubble GUS: Fine. It's safe. Mostly.
+12-24 11:37:58.291 18796 18796 I TheyRemember: god TapPaper
+12-24 11:37:58.297 18796 18796 I TheyRemember: sound RUSTLE
+12-24 11:37:58.297 18796 18796 I TheyRemember: paper read: FOUNTAIN CLAIMS GUS
+12-24 11:37:59.654 18796 18796 I TheyRemember: bubble MINA: Should I bake more? Maybe.
+12-24 11:38:02.693 18796 18796 I TheyRemember: saved t=34.017952

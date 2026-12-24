@@ -28,7 +28,6 @@ class Art(private val root: Entity, private val palette: Palette) {
         awnings()
         fountain()
         garden()
-        newspaper()
         musicSpot()
     }
 
@@ -43,13 +42,13 @@ class Art(private val root: Entity, private val palette: Palette) {
         var x = -0.52f
         var column = 0
         while (x <= 0.53f) {
-            for (row in 0..3) {
+            for (row in 0..2) {
                 val cx = x + random.nextFloat() * 0.012f + if (row % 2 == 0) 0f else 0.018f
-                val cz = 0.07f + row * 0.033f + random.nextFloat() * 0.006f
+                val cz = 0.075f + row * 0.045f + random.nextFloat() * 0.006f
                 if (hypot(cx, cz - 0.12f) > 0.09f) root.part(
                     palette.rod(0.002f, 0.012f), palette.lit(cobbles[(column + row) % 3]), cx, 0.0033f, cz)
             }
-            x += 0.042f
+            x += 0.085f
             column++
         }
         for (path in listOf(-0.48f, -0.24f, 0f, 0.24f, 0.48f)) {
@@ -57,7 +56,7 @@ class Art(private val root: Entity, private val palette: Palette) {
         }
         // Grass tufts and small flowers on the open lawn.
         val petals = listOf(0xFF8FB3, 0xFFD84D, 0xFFFFFF, 0xB18CF0)
-        repeat(70) {
+        repeat(24) {
             val fx = random.nextFloat() * 1.12f - 0.56f
             val fz = if (it % 3 == 0) 0.0f + random.nextFloat() * 0.03f - 0.03f else 0.23f + random.nextFloat() * 0.15f
             val nearThings = (fz > 0.25f && (fx < -0.42f || fx > 0.42f)) || (hypot(fx, fz - 0.12f) < 0.11f)
@@ -250,12 +249,6 @@ class Art(private val root: Entity, private val palette: Palette) {
             x += 0.030f
         }
         root.part(palette.box(0.73f, 0.005f, 0.004f), palette.lit(white), 0f, 0.020f, 0.385f)
-    }
-
-    private fun newspaper() {
-        root.part(palette.box(0.07f, 0.010f, 0.09f), palette.lit(0xFBF7EA), 0.50f, 0.006f, 0.32f)
-        root.part(palette.box(0.052f, 0.002f, 0.012f), palette.lit(0x2A2A2A), 0.50f, 0.012f, 0.292f)
-        for (i in 0..3) root.part(palette.box(0.052f, 0.002f, 0.003f), palette.lit(0x8A8A8A), 0.50f, 0.012f, 0.310f + i * 0.012f)
     }
 
     private fun musicSpot() {

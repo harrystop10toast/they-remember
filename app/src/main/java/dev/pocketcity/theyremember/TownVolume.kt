@@ -1,36 +1,31 @@
 package dev.pocketcity.theyremember
 
 import android.util.Log
-import androidx.compose.foundation.background
-import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.fillMaxSize
-import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.setValue
+import androidx.lifecycle.Lifecycle
+import androidx.lifecycle.LifecycleEventObserver
+import androidx.lifecycle.compose.LocalLifecycleOwner
+import dev.pocketcity.core.GuideStep
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.withFrameNanos
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.draw.clip
-import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.unit.dp
-import androidx.compose.ui.unit.sp
 import com.pico.spatial.core.ecs.TransformComponent
 import com.pico.spatial.core.math.Vector3
-import com.pico.spatial.ui.design.Text
 import com.pico.spatial.ui.foundation.content.SpatialView
 import com.pico.spatial.ui.foundation.gesture.TargetEntity
 import com.pico.spatial.ui.foundation.gesture.detectSpatialPointerEvent
-import com.pico.spatial.ui.foundation.material.backgroundMaterial
 import com.pico.spatial.ui.platform.LengthUnit
 import com.pico.spatial.ui.platform.LocalPhysicalLengthConverter
-import com.pico.spatial.ui.platform.Material
 import dev.pocketcity.core.GodAction
 import dev.pocketcity.core.ResidentId
 import dev.pocketcity.core.Simulation
@@ -51,29 +46,6 @@ private fun clockText(world: World): String {
 }
 
 @Composable
-private fun Label(text: String, size: Int) {
-    Box(
-        Modifier.clip(RoundedCornerShape(32.dp))
-            .backgroundMaterial(enable = true, style = Material.Regular)
-            .padding(horizontal = 32.dp, vertical = 16.dp)
-    ) {
-        Text(text, fontSize = size.sp)
-    }
-}
-
-/** Dark letters on cream, so that it can be read from where the player sits. */
-@Composable
-private fun Card(text: String, size: Int) {
-    Box(
-        Modifier.clip(RoundedCornerShape(36.dp))
-            .background(Color(0xFFFFFAEC))
-            .padding(horizontal = 36.dp, vertical = 18.dp)
-    ) {
-        Text(text, color = Color(0xFF2A1F33), fontSize = size.sp, fontWeight = FontWeight.Bold)
-    }
-}
-
-@Composable
 fun TownVolume() {
     val context = LocalContext.current
     val density = LocalDensity.current.density
@@ -87,7 +59,16 @@ fun TownVolume() {
     val sfx = remember { Sfx() }
     val scene = remember { TownScene(sfx) }
     val bubbles = remember { Bubbles(context).also { scene.onSlam = it::hush } }
-    val sim = remember { Simulation(Random(System.nanoTime())) }
+    val store = remember { SaveStore(context) }
+    val newspaper = remember { Newspaper(context) }
+    var sim by remember {
+        mutableStateOf(Simulation(Random(System.nanoTime())).also { town -> store.load()?.let(town::restore) })
+    }
+    val guide = remember { mutableStateOf(sim.world.guide.step) }
+    val page = remember { mutableStateOf<Newspaper.Page?>(null) }
+    val confirming = remember { mutableStateOf(false) }
+    val queued = remember { mutableListOf<GodAction>() }
+    val paper = remember { PaperView() }
     val hand = remember { GodHand() }
     val clock = remember { mutableStateOf(clockText(sim.world)) }
     // The pointer moves in volume metres; the town is drawn at rootScale.
@@ -98,20 +79,47 @@ fun TownVolume() {
         for (action in actions) {
             if (action is GodAction.Tap || action is GodAction.TapRoof) sfx.play(Sound.POP)
             if (action is GodAction.Grab) sfx.play(Sound.LIFT)
+            if (action == GodAction.TapPaper) {
+                // Tap to read, tap again to fold it.
+                val news = sim.world.paper
+                if (paper.open) paper.close() else if (news != null) {
+                    paper.open()
+                    page.value = newspaper.page(news)
+                    sfx.play(Sound.RUSTLE)
+                    Log.i(TAG, "paper read: ${page.value?.lead}")
+                }
+            }
         }
         sim.step(dt, actions).forEach { event ->
             if (event !is WorldEvent.Say) Log.i(TAG, "event $event")
             if (!quiet) {
                 scene.onEvent(event, sim.world)
                 bubbles.onEvent(event)
+                if (event is WorldEvent.PaperDelivered) {
+                    paper.deliver()
+                    sfx.play(Sound.RUSTLE)
+                }
             }
         }
     }
 
-    DisposableEffect(Unit) {
+    /** Keeps the town when the app is put away. */
+    val lifecycle = LocalLifecycleOwner.current.lifecycle
+    DisposableEffect(lifecycle, sim) {
+        val observer = LifecycleEventObserver { _, event ->
+            if (event == Lifecycle.Event.ON_PAUSE || event == Lifecycle.Event.ON_STOP) store.save(sim.snapshot())
+        }
+        lifecycle.addObserver(observer)
+        onDispose { lifecycle.removeObserver(observer) }
+    }
+
+    DisposableEffect(sim) {
         val stopDevTools = startDevTools(context, sim) { actions, quiet -> step(if (quiet) 0.1f else 0f, actions, quiet) }
+        onDispose { stopDevTools() }
+    }
+    DisposableEffect(Unit) {
         onDispose {
-            stopDevTools()
+            store.save(sim.snapshot())
             scene.root.destroy()
             sfx.release()
         }
@@ -119,19 +127,34 @@ fun TownVolume() {
     LaunchedEffect(sim) {
         var last = withFrameNanos { it }
         var loggedDay = 0
+        var savedDay = sim.world.day
+        var sinceSave = 0f
         while (true) {
             withFrameNanos { now ->
                 val dt = ((now - last) / 1e9f).coerceAtMost(0.1f)
                 last = now
                 hand.sunX = scene.sunX(sim.world)
                 hand.cakeOnStand = sim.world.cakeOnStand
-                step(dt, hand.take())
+                step(dt, hand.take() + queued.toList().also { queued.clear() })
+                guide.value = sim.world.guide.step
+                paper.update(sim.world, dt)
+                if (!paper.open) page.value = null
+                // Bex keeps waving while she waits for her dive.
+                if (guide.value == GuideStep.BEX) scene.beckon(ResidentId.BEX)
+                scene.showGuide(guide.value == GuideStep.DROP_GUS)
                 scene.draw(sim.world, dt, hand.cakeGhost)
                 bubbles.update(sim.world, dt, if (scene.comedy.cards.any { it != null }) 0.25f else 0f)
                 clock.value = clockText(sim.world)
                 if (sim.world.day != loggedDay) {
                     loggedDay = sim.world.day
                     Log.i(TAG, "day $loggedDay began")
+                }
+                // Saved every morning at six, and every few seconds in case the app is simply killed.
+                sinceSave += dt
+                if (sim.world.day != savedDay || sinceSave >= 15f) {
+                    sinceSave = 0f
+                    savedDay = sim.world.day
+                    store.save(sim.snapshot())
                 }
             }
         }
@@ -152,9 +175,16 @@ fun TownVolume() {
             }
             content.addEntity(scene.root)
             attachments.entity("hud")?.let { panel ->
-                panel.at(0f, groundY - 0.022f * rootScale, 0.43f * rootScale)
+                panel.at(0f, groundY + 0.028f * rootScale, 0.45f * rootScale)
                 content.addEntity(panel)
             }
+            scene.root.addChild(paper.root)
+            attachments.entity("paper")?.let { panel ->
+                panel.enabled = false
+                scene.root.addChild(panel)
+                paper.panel = panel
+            }
+            scene.addTouchables(paper.root)
             for (i in 0..2) {
                 attachments.entity("card:$i")?.let { panel ->
                     panel.enabled = false
@@ -171,7 +201,24 @@ fun TownVolume() {
             }
         },
         attachments = {
-            AttachmentPanel(id = "hud") { Label(clock.value, 20) }
+            AttachmentPanel(id = "hud") {
+                FrontPanel(
+                    clock.value, guideText(guide.value), guide.value != GuideStep.TOWN, confirming.value,
+                    onSkip = { queued.add(GodAction.SkipGuide) },
+                    onRestart = {
+                        confirming.value = false
+                        store.delete()
+                        bubbles.clear()
+                        paper.reset()
+                        page.value = null
+                        sim = Simulation(Random(System.nanoTime()))
+                        Log.i(TAG, "new town")
+                    },
+                    onConfirm = { confirming.value = it })
+            }
+            AttachmentPanel(id = "paper") {
+                page.value?.let { PaperPanel(it) { queued.add(GodAction.TapPaper) } }
+            }
             for (i in 0..2) {
                 AttachmentPanel(id = "card:$i") { scene.comedy.cards[i]?.let { Card(it, 72) } }
             }

@@ -9,7 +9,7 @@ import kotlin.math.exp
 import kotlin.math.sin
 import kotlin.random.Random
 
-enum class Sound { POP, LIFT, SPLASH, SCREAM, SLAM, CHIME, CHOMP, SPARKLE, RAIN, BOING, DING }
+enum class Sound { POP, LIFT, SPLASH, SCREAM, SLAM, CHIME, CHOMP, SPARKLE, RAIN, BOING, DING, HOP, RUSTLE, CRICKETS }
 
 private const val RATE = 22_050
 
@@ -35,6 +35,12 @@ class Sfx {
         Sound.SPARKLE to make(0.6) { t -> wave(1320.0 + 660 * (t * 10).toInt()) * exp(-4 * t) * 0.5 },
         Sound.BOING to make(0.6) { t -> wave(150.0 + 220 * exp(-5 * t) * (1 + 0.5 * sin(2 * PI * 14 * t))) * exp(-4 * t) },
         Sound.DING to make(0.5) { t -> (wave(1568.0) + wave(2352.0) * 0.4) * exp(-7 * t) * 0.7 },
+        Sound.HOP to make(0.07) { t -> wave(220 + 900 * t) * exp(-40 * t) },
+        Sound.RUSTLE to make(0.45) { t -> hiss() * (0.3 + 0.7 * sin(2 * PI * 13 * t).coerceAtLeast(0.0)) * exp(-5 * t) * 0.7 },
+        Sound.CRICKETS to make(1.6, loop = true) { t ->
+            val chirp = if (t % 0.8 < 0.18 && sin(2 * PI * 28 * t) > 0) 1.0 else 0.0
+            wave(4300.0) * chirp * 0.08
+        },
         Sound.RAIN to make(1.0, loop = true) { _ -> hiss() * 0.12 },
     )
 
@@ -45,12 +51,13 @@ class Sfx {
 
     private fun hiss() = noise.nextDouble() * 2 - 1
 
-    fun play(sound: Sound) {
+    fun play(sound: Sound, volume: Float = 1f) {
         val track = tracks.getValue(sound)
+        track.setVolume(volume)
         track.stop()
         track.reloadStaticData()
         track.play()
-        Log.i(TAG, "sound $sound")
+        if (sound != Sound.HOP) Log.i(TAG, "sound $sound")
     }
 
     fun stop(sound: Sound) = tracks.getValue(sound).stop()

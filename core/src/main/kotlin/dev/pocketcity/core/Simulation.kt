@@ -52,6 +52,72 @@ class Simulation(private val random: Random) {
         return events
     }
 
+    // ---- keeping ----
+
+    fun snapshot() = Snapshot(
+        t = world.t,
+        residents = world.residents.values.map {
+            SavedResident(
+                it.id, it.trust, it.fear, it.memories.toList(), it.wishGranted, it.sentHomeUntil,
+                it.body.x, it.body.z, it.inside)
+        },
+        affinity = world.affinity,
+        statue = world.statue,
+        gusGuardFrom = world.gusGuardFrom,
+        gusRetired = world.gusRetired,
+        gusBlocks = world.gusBlocks,
+        umbrellaDropped = world.umbrellaDropped,
+        grudges = world.grudges.map { it.copy(warned = it.warned && !reactions.warnPending) },
+        // Only the last few days can still reach a newspaper.
+        log = world.log.filter { it.t >= world.t - 72f },
+        paper = world.paper,
+        guide = world.guide.step,
+        cakeOnStand = world.cakeOnStand || world.cake != null,
+        peeked = peeked.toSet(),
+        dived = dived.toSet(),
+        boated = boated,
+        putByCafe = putByCafe.toSet(),
+        dateToday = dateToday,
+        rainLogged = rainLogged,
+    )
+
+    /** Brings a new simulation back to a saved town. */
+    fun restore(saved: Snapshot) {
+        world.t = saved.t
+        for (kept in saved.residents) {
+            val who = world[kept.id]
+            who.trust = kept.trust
+            who.fear = kept.fear
+            who.remembered.clear()
+            who.remembered.addAll(kept.memories)
+            who.wishGranted = kept.wishGranted
+            who.sentHomeUntil = kept.sentHomeUntil
+            // Nobody comes back standing in the fountain.
+            val wet = Point(kept.x, kept.z).to(Point(Rules.FOUNTAIN_X, Rules.FOUNTAIN_Z)) < Rules.FOUNTAIN_RADIUS
+            who.body.place(if (wet) Rules.BOUNCE_X else kept.x, kept.z)
+            who.inside = kept.inside
+        }
+        world.affinity = saved.affinity
+        world.statue = saved.statue
+        world.gusGuardFrom = saved.gusGuardFrom
+        world.gusRetired = saved.gusRetired
+        world.gusBlocks = saved.gusBlocks
+        world.umbrellaDropped = saved.umbrellaDropped
+        world.grudges.clear()
+        world.grudges.addAll(saved.grudges.map { it.copy() })
+        world.log.clear()
+        world.log.addAll(saved.log)
+        world.paper = saved.paper
+        world.guide.restore(saved.guide)
+        world.cakeOnStand = saved.cakeOnStand
+        peeked.addAll(saved.peeked)
+        dived.addAll(saved.dived)
+        boated = saved.boated
+        putByCafe.addAll(saved.putByCafe)
+        dateToday = saved.dateToday
+        rainLogged = saved.rainLogged
+    }
+
     // ---- the god ----
 
     private fun apply(action: GodAction) {

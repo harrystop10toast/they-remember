@@ -11,6 +11,10 @@ class Guide {
     /** Gus waits by the fountain until he has been asked for. */
     val wantsGus get() = step <= GuideStep.DROP_GUS
 
+    internal fun restore(saved: GuideStep) {
+        go(saved)
+    }
+
     internal fun skip() {
         step = GuideStep.DONE
     }

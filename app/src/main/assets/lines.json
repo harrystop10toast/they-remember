@@ -59,6 +59,21 @@
    "Lovely... like a souffle.",
    "Um... I liked it very much.",
    "That rose so nicely..."
+  ],
+  "IDLE": [
+   "The bread is... rising.",
+   "Theo's flowers look... nice.",
+   "Should I bake more? Maybe."
+  ],
+  "RAIN": [
+   "Oh... it's raining on us.",
+   "Room for one more... Theo?",
+   "Your leaf is... dripping."
+  ],
+  "WISH_GRANTED": [
+   "I talked to him... I did!",
+   "That was my wish... thank you.",
+   "My heart's like warm dough."
   ]
  },
  "theo": {
@@ -121,6 +136,21 @@
    "It bloomed beautifully.",
    "Very fresh. Like basil.",
    "Fern gives it two fronds."
+  ],
+  "IDLE": [
+   "Fern, you look taller today.",
+   "Who's a thirsty daisy?",
+   "Good soil, good morning."
+  ],
+  "RAIN": [
+   "Drink up, my lovelies!",
+   "Mina, stay dry under here.",
+   "The tulips are cheering."
+  ],
+  "WISH_GRANTED": [
+   "Rain! They're all blooming!",
+   "Fern, we got our wish!",
+   "Every box is in flower."
   ]
  },
  "gus": {
@@ -183,6 +213,21 @@
    "Seen better parcels land.",
    "Splashed my boots.",
    "Hmph."
+  ],
+  "IDLE": [
+   "These letters weigh a ton.",
+   "Another day. Wonderful.",
+   "Who sends this much post?"
+  ],
+  "RAIN": [
+   "Soggy envelopes. Perfect.",
+   "Of course it's raining.",
+   "My moustache is wet."
+  ],
+  "WISH_GRANTED": [
+   "Evening already? Marvellous.",
+   "Day over. Finally.",
+   "Best shift I never worked."
   ]
  },
  "ola": {
@@ -245,6 +290,21 @@
    "Legendary! I'll write three books!",
    "Never, ever seen the like!",
    "The splash reached the moon!"
+  ],
+  "IDLE": [
+   "Did you hear about Tuesday?",
+   "I've read every book. Twice!",
+   "Shh! Actually, I'll talk."
+  ],
+  "RAIN": [
+   "The biggest storm in history!",
+   "A billion drops, at least!",
+   "The library will float away!"
+  ],
+  "WISH_GRANTED": [
+   "I saw EVERYTHING up there!",
+   "The whole town! All of it!",
+   "I shall never stop talking."
   ]
  },
  "bex": {
@@ -307,6 +367,21 @@
    "Not bad! I'd do better.",
    "Now THAT'S a splash.",
    "Again, chicken!"
+  ],
+  "IDLE": [
+   "Coffee? Dare you. Triple.",
+   "Slow day. Somebody do a flip.",
+   "Bet you can't catch me."
+  ],
+  "RAIN": [
+   "Bit of water? Ha!",
+   "Race you to the awning!",
+   "Rain's for the brave."
+  ],
+  "WISH_GRANTED": [
+   "Look at all these customers!",
+   "Full house! Who's next?",
+   "Told you the cafe's the best."
   ]
  },
  "wren": {
@@ -369,6 +444,21 @@
    "A dive in D major.",
    "It shimmered, then sighed.",
    "I'd put that in a ballad."
+  ],
+  "IDLE": [
+   "La la... no, la la laaa.",
+   "The clouds are in B flat.",
+   "My song needs a bridge."
+  ],
+  "RAIN": [
+   "The roof plays percussion.",
+   "Drip, drop, a tiny waltz.",
+   "Rain keeps better time than me."
+  ],
+  "WISH_GRANTED": [
+   "Someone listened. At last.",
+   "An audience of one. A giant.",
+   "That was my finest verse."
   ]
  }
 }

@@ -78,6 +78,13 @@ fun startDevTools(context: Context, sim: Simulation, step: (List<GodAction>, Boo
                 "bonk" -> drop(ResidentId.MINA, 0.02f, Rules.LIFT_Y)
                 "boat" -> drop(ResidentId.GUS, 0f, Rules.LIFT_Y)
                 "dive_10" -> drop(ResidentId.BEX, 0f, 0.40f, shake = true)
+                // Every wish granted on a date evening, to look at what that shows.
+                "festival" -> {
+                    val town = sim.snapshot()
+                    val granted = town.residents.map { it.copy(wishGranted = true, trust = 45f, fear = 0f) }
+                    sim.restore(town.copy(
+                        t = Clock.at(Clock.day(town.t) + 1, 18.3f), residents = granted, affinity = 60, statue = true, dateToday = false))
+                }
                 else -> Log.w(TAG, "unknown dev command $cmd")
             }
             Log.i(TAG, "dev ${intent.getStringExtra("cmd")} done, t=${world.t}")

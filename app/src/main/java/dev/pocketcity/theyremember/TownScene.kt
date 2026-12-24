@@ -50,11 +50,48 @@ class TownScene(private val sfx: Sfx) {
     private var peeker: ResidentId? = null
     private val indoors = mutableSetOf<ResidentId>()
     private var rainSounding = false
+    private var cricketing = false
+    private var hopIn = 0f
 
     /** Called when a door slams, so that the jokes can wait a moment. */
     var onSlam: () -> Unit = {}
 
+    private val ring = root.group(Rules.FOUNTAIN_X, 0f, Rules.FOUNTAIN_Z)
+    private val heart = root.group(0f, 0f, Rules.DATE_Z)
+    private val blooms: Entity
+
+    fun addTouchables(paper: Entity) = touchable(paper, "paper", 0.09f, 0.05f, 0.11f, 0.02f)
+
+    /** Makes someone wave at the player. */
+    fun beckon(who: ResidentId) {
+        val view = residents.getValue(who)
+        if (view.waveLeft <= -1f) view.waveLeft = 1.2f
+    }
+
+    fun showGuide(fountainRing: Boolean) {
+        ring.enabled = fountainRing
+    }
+
     init {
+        for (i in 0 until 24) {
+            val a = i * PI.toFloat() / 12f
+            ring.part(palette.ball(0.006f), palette.glow(0xFFE24A), cos(a) * 0.092f, 0.008f, sin(a) * 0.092f)
+        }
+        ring.enabled = false
+        val pink = palette.glow(0xFF5C8A)
+        heart.part(palette.ball(0.009f), pink, -0.007f, 0.006f, 0f)
+        heart.part(palette.ball(0.009f), pink, 0.007f, 0.006f, 0f)
+        heart.part(palette.box(0.0135f, 0.0135f, 0.010f), pink, 0f, 0f, 0f).rolled(0.785f)
+        heart.enabled = false
+        // Theo's wish: the flower shop's boxes burst into bloom.
+        blooms = root.group(Building.FLOWER_SHOP.x, 0f, -0.24f)
+        val colours = listOf(0xFF4F8B, 0xFFD400, 0xB060F0, 0xFF7A30)
+        for (x in listOf(-0.060f, 0.060f)) for (i in 0..5) {
+            blooms.part(
+                palette.ball(0.0085f), palette.lit(colours[(i + if (x > 0) 1 else 0) % 4]),
+                x - 0.020f + i * 0.008f, 0.046f + (i % 2) * 0.008f, 0.090f)
+        }
+        blooms.enabled = false
         rays = sun.group()
         for (i in 0 until 10) {
             val a = i * 0.628f
@@ -289,6 +326,23 @@ class TownScene(private val sfx: Sfx) {
             cake.at(lying.x, y, Rules.HOLD_Z).scaled(size, size, size)
         }
         statue.enabled = world.statue
+        blooms.enabled = world[ResidentId.THEO].wishGranted
+        ring.at(Rules.FOUNTAIN_X, 0.002f * sin(time * 6f), Rules.FOUNTAIN_Z)
+        val mina = world[ResidentId.MINA].body
+        val theo = world[ResidentId.THEO].body
+        heart.enabled = world.affinity >= Rules.DATE_AFFINITY && world.hour >= Rules.DATE_FROM &&
+            world.hour < Rules.DATE_TO && abs(mina.z - Rules.DATE_Z) < 0.01f && abs(theo.z - Rules.DATE_Z) < 0.01f
+        heart.at(0f, 0.150f + 0.008f * sin(time * 3f), Rules.DATE_Z + 0.02f).scaled(2f, 2f, 2f)
+        // A hop for every few steps, and crickets once it is dark.
+        hopIn -= dt
+        if (hopIn <= 0f && world.residents.values.any { !it.inside && it.goal?.point?.let { to -> abs(to.x - it.body.x) + abs(to.z - it.body.z) > 0.01f } == true }) {
+            hopIn = 0.45f
+            sfx.play(Sound.HOP, 0.25f)
+        }
+        if (night != cricketing) {
+            cricketing = night
+            if (night) sfx.play(Sound.CRICKETS, 0.5f) else sfx.stop(Sound.CRICKETS)
+        }
     }
 
     private fun drawSky(world: World) {
