@@ -52,7 +52,7 @@ class PaperView {
         }
         flight = (flight + dt).coerceAtMost(FLIGHT)
         val s = flight / FLIGHT
-        root.at(0.48f + 0.02f * s, sin(s * PI.toFloat()) * 0.20f, -0.15f + 0.47f * s).turned((1f - s) * 9f)
+        root.at(POST_X + (0.50f - POST_X) * s, sin(s * PI.toFloat()) * 0.20f, POST_Z + (0.32f - POST_Z) * s).turned((1f - s) * 9f)
     }
 
     private companion object {

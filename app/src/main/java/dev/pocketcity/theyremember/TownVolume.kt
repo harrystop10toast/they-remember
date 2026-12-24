@@ -86,7 +86,7 @@ fun TownVolume() {
                 val news = sim.world.paper
                 if (paper.open) paper.close() else if (news != null) {
                     paper.open()
-                    page.value = newspaper.page(news)
+                    page.value = newspaper.page(news, scene.citizens.gazette.yesterday())
                     sfx.play(Sound.RUSTLE)
                     Log.i(TAG, "paper read: ${page.value?.lead}")
                 }
@@ -138,6 +138,7 @@ fun TownVolume() {
                 hand.sunX = scene.sunX(sim.world)
                 hand.cakeOnStand = sim.world.cakeOnStand
                 step(dt, hand.take() + queued.toList().also { queued.clear() })
+                hand.takeTouches().forEach(scene::touch)
                 guide.value = sim.world.guide.step
                 paper.update(sim.world, dt)
                 if (!paper.open) page.value = null
@@ -148,6 +149,7 @@ fun TownVolume() {
                 bubbles.update(sim.world, dt, if (scene.comedy.cards.any { it != null }) 0.25f else 0f)
                 clock.value = clockText(sim.world)
                 if (sim.world.day != loggedDay) {
+                    if (loggedDay != 0) scene.citizens.gazette.newDay()
                     loggedDay = sim.world.day
                     Log.i(TAG, "day $loggedDay began")
                 }
@@ -170,6 +172,15 @@ fun TownVolume() {
             }
         },
         initial = { content, attachments ->
+            scene.onPost = {
+                // Click once to print, again to fold it away.
+                if (paper.open) paper.close() else {
+                    paper.open()
+                    page.value = newspaper.extra(sim.world.day, scene.citizens.gazette.today())
+                    sfx.play(Sound.RUSTLE)
+                    Log.i(TAG, "extra edition: ${page.value?.lead}")
+                }
+            }
             Log.i(TAG, "town added rootScale=$rootScale")
             scene.root.components[TransformComponent::class.java]?.apply {
                 setPosition(Vector3(0f, groundY, cityZ))
@@ -218,6 +229,8 @@ fun TownVolume() {
                         confirming.value = false
                         store.delete()
                         bubbles.clear()
+                        scene.citizens.forget()
+                        scene.builders.reset()
                         paper.reset()
                         page.value = null
                         sim = Simulation(Random(System.nanoTime()))

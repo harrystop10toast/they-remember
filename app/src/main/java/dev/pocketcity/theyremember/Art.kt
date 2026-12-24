@@ -16,6 +16,8 @@ class Art(private val root: Entity, private val palette: Palette) {
     /** Lamp posts: the glowing bulbs and the unlit ones. */
     val lampsOn = root.group()
     val lampsOff = root.group()
+    lateinit var city: City
+        private set
 
     private val random = Random(11)
     private val white = 0xFFFDF6
@@ -29,7 +31,7 @@ class Art(private val root: Entity, private val palette: Palette) {
         fountain()
         garden()
         musicSpot()
-        City(root, palette, lampsOn)
+        city = City(root, palette, lampsOn)
     }
 
     private fun ground() {

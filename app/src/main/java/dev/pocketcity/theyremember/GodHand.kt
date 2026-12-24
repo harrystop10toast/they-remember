@@ -10,6 +10,16 @@ import dev.pocketcity.core.ResidentId
 import dev.pocketcity.core.Rules
 import dev.pocketcity.core.TapOrDrag
 
+/** The hand on the city itself, which the story's rules know nothing about. */
+sealed interface Touch {
+    data class Tap(val name: String) : Touch
+    data class Pick(val name: String) : Touch
+    data class Carry(val dx: Float, val dy: Float) : Touch
+    data class LetGo(val cancelled: Boolean) : Touch
+    data class Stir(val dx: Float, val dy: Float) : Touch
+    data object StirEnd : Touch
+}
+
 /** Turns the pointer into god actions. It never touches the town itself. */
 class GodHand {
     private val gestures = TapOrDrag()
@@ -18,6 +28,10 @@ class GodHand {
     private var dragging = false
     private var sunStart = 0f
     private val queued = mutableListOf<GodAction>()
+    private val touches = mutableListOf<Touch>()
+
+    fun takeTouches() = touches.toList().also { touches.clear() }
+    private val cityThing get() = target.startsWith("npc:") || target.startsWith("car:")
 
     /** Town units per dp of pointer movement. */
     var townPerDp = 0f
@@ -66,6 +80,7 @@ class GodHand {
 
     private fun tap() {
         resident()?.let { return add(GodAction.Tap(it)) }
+        if (cityThing || target.startsWith("gossip:") || target.startsWith("post:")) touches.add(Touch.Tap(target))
         if (target == "paper") add(GodAction.TapPaper)
         if (target == "cloud") add(GodAction.TapCloud)
         if (target == "sun") add(GodAction.SunGrab)
@@ -77,6 +92,11 @@ class GodHand {
         val first = !dragging
         dragging = true
         when {
+            cityThing -> {
+                if (first) touches.add(Touch.Pick(target))
+                touches.add(Touch.Carry(dx, dy))
+            }
+            target == "cloud" -> touches.add(Touch.Stir(dx, dy))
             who != null -> {
                 if (first) add(GodAction.Grab(who))
                 queued.add(GodAction.Carry(dx, dy))
@@ -92,6 +112,8 @@ class GodHand {
     }
 
     private fun release(cancelled: Boolean) {
+        if (dragging && cityThing) touches.add(Touch.LetGo(cancelled))
+        if (dragging && target == "cloud") touches.add(Touch.StirEnd)
         dragging = false
         if (resident() != null) add(GodAction.Release(cancelled))
         cakeGhost?.let { (x, _) -> if (!cancelled) add(GodAction.DropCake(x)) }

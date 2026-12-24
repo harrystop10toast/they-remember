@@ -17,12 +17,35 @@ class Traffic(private val root: Entity, private val palette: Palette, private va
         val yaw = if (across) (if (way > 0) 0f else 3.1416f) else (if (way > 0) -1.5708f else 1.5708f)
     }
 
-    private class Car(var lane: Lane, val body: Entity, val beacon: Entity, val cruise: Float) {
+    private inner class Car(var lane: Lane, val body: Entity, val beacon: Entity, val cruise: Float) : Loose {
         var at = 0f
         var reckless = false
         var wreck = 0f
-        var x = 0f
-        var z = 0f
+        override var x = 0f
+        override var y = 0f
+        override var z = 0f
+        override var loose = false
+        override fun place(x: Float, y: Float, z: Float, spin: Float) {
+            this.x = x
+            this.y = y
+            this.z = z
+            body.at(x, y, z).turned(lane.yaw + spin, if (y > 0.01f) spin * 0.3f else 0f)
+        }
+
+        override fun landed(speed: Float) {
+            y = 0f
+            val off = if (lane.across) abs(z - lane.line) else abs(x - lane.line)
+            if (speed < 0.3f && off < 0.12f) {
+                at = if (lane.across) x else z
+                drive(this)
+            } else {
+                wreck = 6f
+                particles.burst(0xFFB02E, x, 0.03f, z, 24, 0.18f, 0.26f)
+                sfx.play(Sound.CRASH, 0.8f, x)
+                onImpact(x, z)
+            }
+        }
+
         fun place() {
             x = if (lane.across) at else lane.line
             z = if (lane.across) lane.line else at
@@ -35,6 +58,13 @@ class Traffic(private val root: Entity, private val palette: Palette, private va
     private var nextReckless = 8f
     /** Where the reckless car and the one it hit came to rest. */
     var onCrash: (Float, Float, Float, Float) -> Unit = { _, _, _, _ -> }
+    /** A thrown car has come down here. */
+    var onImpact: (Float, Float) -> Unit = { _, _ -> }
+    /** Where each story house stands and how high its roof is, for things that land on them. */
+    var roofs: List<Pair<Float, Float>> = emptyList()
+
+    fun all(): List<Loose> = cars
+    fun loose(index: Int): Loose? = cars.getOrNull(index)
 
     init {
         val lanes = ROADS_ACROSS.flatMap { listOf(Lane(true, it + 0.018f, 1f), Lane(true, it - 0.018f, -1f)) } +
@@ -55,6 +85,7 @@ class Traffic(private val root: Entity, private val palette: Palette, private va
             val car = Car(lane, body, beacon, 0.13f + random.nextFloat() * 0.05f)
             car.at = lane.start + (lane.end - lane.start) * (i + random.nextFloat() * 0.6f) / 2f
             drive(car)
+            body.handle("car:${cars.size}", 0.07f, 0.05f, 0.045f, 0.02f)
             cars.add(car)
         }
     }
@@ -67,24 +98,24 @@ class Traffic(private val root: Entity, private val palette: Palette, private va
             if (wild == null) nextReckless = 0.5f else {
                 wild.reckless = true
                 wild.beacon.enabled = true
-                sfx.play(Sound.HONK, 0.6f)
+                sfx.play(Sound.HONK, 0.6f, wild.x)
                 Log.i(TAG, "reckless driver")
                 nextReckless = 12f + random.nextFloat() * 14f
             }
         }
-        for (car in cars) if (car.wreck > 0f) smoulder(car, dt) else move(car, dt)
-        val wild = cars.firstOrNull { it.reckless && it.wreck <= 0f } ?: return
-        val hit = cars.firstOrNull { it !== wild && hypot(it.x - wild.x, it.z - wild.z) < 0.075f } ?: return
+        for (car in cars) if (!car.loose) { if (car.wreck > 0f) smoulder(car, dt) else move(car, dt) }
+        val wild = cars.firstOrNull { it.reckless && it.wreck <= 0f && !it.loose } ?: return
+        val hit = cars.firstOrNull { it !== wild && !it.loose && hypot(it.x - wild.x, it.z - wild.z) < 0.075f } ?: return
         crash(wild, hit)
     }
 
     /** Speeding from here, would it run into the car ahead beside the square? */
     private fun wouldCrashInView(car: Car): Boolean {
         val lane = car.lane
-        if (lane.across || abs(lane.line) > 0.8f || car.wreck > 0f) return false
+        if (lane.across || abs(lane.line) > 0.8f || car.wreck > 0f || car.loose) return false
         return cars.any { ahead ->
             val gap = (ahead.at - car.at) * lane.way
-            ahead !== car && ahead.lane === lane && ahead.wreck <= 0f && gap > 0.1f &&
+            ahead !== car && !ahead.loose && ahead.lane === lane && ahead.wreck <= 0f && gap > 0.1f &&
                 ahead.at + lane.way * gap / 2.2f in 0.04f..0.30f
         }
     }
@@ -109,7 +140,7 @@ class Traffic(private val root: Entity, private val palette: Palette, private va
         val lane = car.lane
         val queued = cars.any { other ->
             val gap = (other.at - car.at) * lane.way
-            other !== car && other.lane === lane && gap > 0f && gap < 0.14f
+            other !== car && !other.loose && other.lane === lane && gap > 0f && gap < 0.14f
         }
         if (queued) return false
         val phase = clock % 8f
@@ -127,7 +158,7 @@ class Traffic(private val root: Entity, private val palette: Palette, private va
         particles.burst(0xFFB02E, x, 0.03f, z, 40, 0.22f, 0.32f)
         particles.burst(0xFF4A1F, x, 0.02f, z, 20, 0.12f, 0.2f)
         particles.burst(0x3A3A3A, x, 0.02f, z, 20, 0.18f, 0.25f)
-        sfx.play(Sound.CRASH)
+        sfx.play(Sound.CRASH, 1f, x)
         onCrash(wild.x, wild.z, hit.x, hit.z)
         Log.i(TAG, "crash at %.2f %.2f".format(x, z))
     }

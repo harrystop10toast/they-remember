@@ -1,5 +1,6 @@
 package dev.pocketcity.theyremember
 
+import android.util.Log
 import com.pico.spatial.core.ecs.CollisionComponent
 import com.pico.spatial.core.ecs.DirectionalLightComponent
 import com.pico.spatial.core.ecs.HoverEffectComponent
@@ -58,6 +59,56 @@ class TownScene(private val sfx: Sfx) {
     /** Called when a door slams, so that the jokes can wait a moment. */
     var onSlam: () -> Unit = {}
 
+    private val god = God(root, palette, particles, sfx, citizens, traffic)
+
+    /** The post office has been clicked. */
+    var onPost: () -> Unit = {}
+
+    private fun postOffice() {
+        val office = root.group(POST_X, 0f, POST_Z)
+        val brick = palette.lit(0xA8362C)
+        val cream = palette.lit(0xE8DFC8)
+        val dark = palette.lit(0x2E3338)
+        office.part(palette.box(0.17f, 0.12f, 0.11f), brick, y = 0.06f)
+        office.part(palette.box(0.182f, 0.012f, 0.122f), cream, y = 0.126f)
+        office.part(palette.box(0.036f, 0.056f, 0.003f), dark, 0f, 0.028f, 0.056f)
+        for (x in listOf(-0.055f, 0.055f)) office.part(palette.box(0.034f, 0.038f, 0.003f), palette.glass(0x5B7488), x, 0.038f, 0.056f)
+        // An envelope for a sign.
+        office.part(palette.box(0.070f, 0.040f, 0.003f), cream, 0f, 0.092f, 0.056f)
+        office.part(palette.box(0.042f, 0.0035f, 0.002f), dark, -0.017f, 0.099f, 0.0585f).rolled(-0.50f)
+        office.part(palette.box(0.042f, 0.0035f, 0.002f), dark, 0.017f, 0.099f, 0.0585f).rolled(0.50f)
+        // The pillar box out front, and a flag on the roof.
+        office.part(palette.rod(0.038f, 0.011f), palette.lit(0xC4211A), -0.065f, 0.019f, 0.078f)
+        office.part(palette.box(0.012f, 0.0025f, 0.003f), dark, -0.065f, 0.030f, 0.089f)
+        office.part(palette.rod(0.070f, 0.0018f), dark, 0.060f, 0.167f, 0f)
+        office.part(palette.box(0.034f, 0.022f, 0.002f), palette.lit(0xC4211A), 0.078f, 0.190f, 0f)
+        office.handle("post:0", 0.18f, 0.14f, 0.13f, 0.065f)
+    }
+
+    /** How much of each story house's roof is where it should be. */
+    private val roofsUp = HashMap<Building, Float>()
+    val builders = Builders(root, palette, particles, sfx, citizens)
+
+    fun touch(touch: Touch) {
+        when (touch) {
+            is Touch.Tap -> {
+                val index = touch.name.substringAfter(':').toInt()
+                when {
+                    touch.name.startsWith("npc:") -> citizens.tap(index)
+                    touch.name.startsWith("car:") -> sfx.play(Sound.HONK, 0.6f)
+                    touch.name.startsWith("post:") -> onPost()
+                    else -> citizens.gossip(index, Building.entries[index].x)
+                }
+                Log.i(TAG, "touch ${touch.name}")
+            }
+            is Touch.Pick -> god.pick(touch.name)
+            is Touch.Carry -> god.carry(touch.dx, touch.dy)
+            is Touch.LetGo -> god.letGo(touch.cancelled)
+            is Touch.Stir -> god.stir(touch.dx, touch.dy)
+            Touch.StirEnd -> god.stirEnd()
+        }
+    }
+
     private val ring = root.group(Rules.FOUNTAIN_X, 0f, Rules.FOUNTAIN_Z)
     private val heart = root.group(0f, 0f, Rules.DATE_Z)
     private val blooms: Entity
@@ -113,6 +164,22 @@ class TownScene(private val sfx: Sfx) {
         for ((which, house) in art.houses) touchable(house.roof, "roof:${which.name}", 0.20f, 0.06f, 0.175f, 0.025f)
 
         residents.values.forEach { root.addChild(it.root) }
+        postOffice()
+        traffic.onImpact = citizens::impact
+        god.onStorm = builders::storm
+        builders.add(art.city.blocks.map { block ->
+            Builders.Site(block.x, block.z, block.height) { whole ->
+                block.parts.forEach { it.cut(if (whole >= 1f) 10f else block.height * whole) }
+            }
+        })
+        builders.add(art.houses.map { (which, house) ->
+            Builders.Site(which.x, -0.24f, house.roofHeight) { whole -> roofsUp[which] = whole }
+        })
+        traffic.roofs = art.houses.map { (which, house) -> which.x to house.roofHeight + 0.022f }
+        Building.entries.forEachIndexed { i, which ->
+            val window = root.group(which.x, 0.098f, -0.156f)
+            window.handle("gossip:$i", 0.15f, 0.036f, 0.012f)
+        }
         sunLight.components.set(light)
         root.addChild(sunLight)
     }
@@ -301,7 +368,9 @@ class TownScene(private val sfx: Sfx) {
         drawDoors(world, dt)
         drawWeather(world)
         traffic.update(dt)
-        citizens.update(dt)
+        citizens.update(dt, particles)
+        god.update(dt)
+        builders.update(dt)
         particles.update(dt)
         residents.forEach { (id, view) -> view.draw(world[id], world, dt, random, comedy.mark(id)) }
         ghost.enabled = cakeGhost != null
@@ -314,7 +383,11 @@ class TownScene(private val sfx: Sfx) {
         for ((which, house) in art.houses) {
             house.lit.enabled = on
             house.dark.enabled = !on
-            house.roof.at(0f, house.roofHeight + if (world.roof == which) 0.15f else 0f, 0f)
+            // A storm knocks the roof off to one side; the builders ease it back.
+            val up = roofsUp[which] ?: 1f
+            val off = 1f - up
+            house.roof.at(off * 0.10f, house.roofHeight * up + if (world.roof == which) 0.15f else 0f, off * 0.05f)
+                .rolled(off * -0.9f)
         }
         val dusk = night || world.hour >= 18f
         art.lampsOn.enabled = dusk
@@ -370,3 +443,7 @@ class TownScene(private val sfx: Sfx) {
             Quat(Vector3(0f, 1f, 0f), swing) * Quat(Vector3(1f, 0f, 0f), -0.85f))
     }
 }
+
+/** Where the post office stands, and where the newspaper flies from. */
+const val POST_X = 0.88f
+const val POST_Z = 0.14f
