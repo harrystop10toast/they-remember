@@ -32,3 +32,6 @@ google-services.json
 
 # Android Profiling
 *.hprof
+
+# Keep gate evidence logs
+!docs/evidence/*.log

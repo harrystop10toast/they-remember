@@ -30,3 +30,4 @@ dependencyResolutionManagement {
 rootProject.name = "TheyRemember"
 
 include(":app")
+include(":core")

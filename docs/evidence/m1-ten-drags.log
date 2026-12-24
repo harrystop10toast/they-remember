@@ -1,0 +1,40 @@
+12-24 09:54:52.043  5947  5947 I TheyRemember: press x=999.0 y=2018.0 on=res:gus
+12-24 09:54:52.238  5947  5947 I TheyRemember: grab x=-0.24
+12-24 09:54:53.203  5947  5947 I TheyRemember: release x=0.24489833 y=0.18 cancelled=false
+12-24 09:54:53.203  5947  5947 I TheyRemember: up x=2325.2178 y=2018.0 z=1550.76
+12-24 09:54:56.734  5947  5947 I TheyRemember: press x=2197.0 y=2018.0 on=res:gus
+12-24 09:54:56.921  5947  5947 I TheyRemember: grab x=0.24489833
+12-24 09:54:57.864  5947  5947 I TheyRemember: release x=-0.24688472 y=0.18 cancelled=false
+12-24 09:54:57.864  5947  5947 I TheyRemember: up x=851.95215 y=2018.0 z=1550.76
+12-24 09:54:59.498  5947  5947 I TheyRemember: press x=989.0 y=2018.0 on=res:gus
+12-24 09:54:59.687  5947  5947 I TheyRemember: grab x=-0.24688472
+12-24 09:55:00.647  5947  5947 I TheyRemember: release x=0.24195124 y=0.18 cancelled=false
+12-24 09:55:00.647  5947  5947 I TheyRemember: up x=2325.9873 y=2018.0 z=1550.76
+12-24 09:55:02.298  5947  5947 I TheyRemember: press x=2197.0 y=2018.0 on=res:gus
+12-24 09:55:02.487  5947  5947 I TheyRemember: grab x=0.24195124
+12-24 09:55:03.447  5947  5947 I TheyRemember: release x=-0.24902774 y=0.18 cancelled=false
+12-24 09:55:03.447  5947  5947 I TheyRemember: up x=854.15137 y=2018.0 z=1550.76
+12-24 09:55:05.081  5947  5947 I TheyRemember: press x=979.0 y=2018.0 on=res:gus
+12-24 09:55:05.288  5947  5947 I TheyRemember: grab x=-0.24902774
+12-24 09:55:06.247  5947  5947 I TheyRemember: release x=0.24420033 y=0.18 cancelled=false
+12-24 09:55:06.247  5947  5947 I TheyRemember: up x=2328.0 y=2018.0 z=1550.76
+12-24 09:55:07.854  5947  5947 I TheyRemember: press x=2197.0 y=2018.0 on=res:gus
+12-24 09:55:08.054  5947  5947 I TheyRemember: grab x=0.24420033
+12-24 09:55:08.997  5947  5947 I TheyRemember: release x=-0.24354337 y=0.18 cancelled=false
+12-24 09:55:08.997  5947  5947 I TheyRemember: up x=863.0 y=2018.0 z=1550.76
+12-24 09:55:10.598  5947  5947 I TheyRemember: press x=999.0 y=2018.0 on=res:gus
+12-24 09:55:10.787  5947  5947 I TheyRemember: grab x=-0.24354337
+12-24 09:55:11.747  5947  5947 I TheyRemember: release x=0.24529721 y=0.18 cancelled=false
+12-24 09:55:11.747  5947  5947 I TheyRemember: up x=2336.0 y=2018.0 z=1550.76
+12-24 09:55:13.347  5947  5947 I TheyRemember: press x=2197.0 y=2018.0 on=res:gus
+12-24 09:55:13.554  5947  5947 I TheyRemember: grab x=0.24529721
+12-24 09:55:14.498  5947  5947 I TheyRemember: release x=-0.2473528 y=0.18 cancelled=false
+12-24 09:55:14.498  5947  5947 I TheyRemember: up x=849.58105 y=2018.0 z=1550.76
+12-24 09:55:16.122  5947  5947 I TheyRemember: press x=989.0 y=2018.0 on=res:gus
+12-24 09:55:16.321  5947  5947 I TheyRemember: grab x=-0.2473528
+12-24 09:55:17.271  5947  5947 I TheyRemember: release x=0.24624912 y=0.18 cancelled=false
+12-24 09:55:17.271  5947  5947 I TheyRemember: up x=2339.0225 y=2018.0 z=1550.76
+12-24 09:55:18.899  5947  5947 I TheyRemember: press x=2207.0 y=2018.0 on=res:gus
+12-24 09:55:19.088  5947  5947 I TheyRemember: grab x=0.24624912
+12-24 09:55:20.037  5947  5947 I TheyRemember: release x=-0.24807583 y=0.18 cancelled=false
+12-24 09:55:20.037  5947  5947 I TheyRemember: up x=855.0 y=2018.0 z=1550.76
