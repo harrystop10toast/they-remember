@@ -1,17 +1,24 @@
 package dev.pocketcity.theyremember
 
+import com.pico.spatial.core.ecs.CollisionComponent
 import com.pico.spatial.core.ecs.DirectionalLightComponent
+import com.pico.spatial.core.ecs.HoverEffectComponent
+import com.pico.spatial.core.ecs.InteractableComponent
 import com.pico.spatial.core.ecs.Entity
 import com.pico.spatial.core.ecs.TransformComponent
+import com.pico.spatial.core.ecs.resource.PhysicsMaterialResource
+import com.pico.spatial.core.ecs.resource.ShapeResource
 import com.pico.spatial.core.math.Color4
 import com.pico.spatial.core.math.Quat
 import com.pico.spatial.core.math.Vector3
 import dev.pocketcity.core.Act
 import dev.pocketcity.core.Building
+import dev.pocketcity.core.CakeState
 import dev.pocketcity.core.Clock
 import dev.pocketcity.core.ResidentId
 import dev.pocketcity.core.Rules
 import dev.pocketcity.core.World
+import dev.pocketcity.core.WorldEvent
 import kotlin.math.PI
 import kotlin.math.abs
 import kotlin.math.cos
@@ -19,7 +26,7 @@ import kotlin.math.sin
 import kotlin.random.Random
 
 /** Draws the world of section 5. It reads the simulation's state and never changes it. */
-class TownScene {
+class TownScene(private val sfx: Sfx) {
     val root = Entity()
     private val palette = Palette()
     private val random = Random(1)
@@ -36,18 +43,30 @@ class TownScene {
     private val standCake: Entity
     private val cake: Entity
     private val statue = root.group(Rules.STATUE_X, 0f, 0.20f)
+    private val particles = Particles(root, palette)
+    private val doors = HashMap<Building, Entity>()
+    private val doorAngle = HashMap<Building, Float>()
+    private val ghost = cakeModel(root.group())
+    private var peeker: ResidentId? = null
+    private val indoors = mutableSetOf<ResidentId>()
+    private var rainSounding = false
 
     init {
         ground()
         Building.entries.forEach(::building)
         awnings()
         fountain()
-        standCake = cakeStand()
+        val stand = cakeStand()
+        standCake = stand.second
         cake = cakeModel(root.group())
         cake.enabled = false
         newspaperAndMusicSpot()
         sky()
         statueModel()
+        ghost.enabled = false
+        touchable(stand.first, "stand", 0.10f, 0.11f, 0.10f, 0.05f)
+        touchable(sun, "sun", 0.11f, 0.11f, 0.08f)
+        touchable(cloud, "cloud", 0.19f, 0.11f, 0.11f)
 
         residents.values.forEach { root.addChild(it.root) }
         sunLight.components.set(light)
@@ -77,8 +96,10 @@ class TownScene {
         for (side in listOf(-0.086f, 0.086f)) house.part(palette.box(0.008f, h, 0.16f), wall, side, h / 2, 0f)
         for (side in listOf(-0.055f, 0.055f)) house.part(palette.box(0.070f, h, 0.008f), wall, side, h / 2, 0.076f)
         house.part(palette.box(0.040f, h - 0.075f, 0.008f), wall, 0f, (h + 0.075f) / 2, 0.076f) // lintel
-        house.part(palette.box(0.038f, 0.073f, 0.006f), palette.lit(0x7A4F32), 0f, 0.037f, 0.074f) // door
-        house.part(palette.ball(0.003f), palette.lit(0xF0C850), 0.011f, 0.036f, 0.079f)
+        val door = house.group(-0.019f, 0f, 0.074f) // hinge on the left
+        door.part(palette.box(0.038f, 0.073f, 0.006f), palette.lit(0x7A4F32), 0.019f, 0.037f, 0f)
+        door.part(palette.ball(0.003f), palette.lit(0xF0C850), 0.030f, 0.036f, 0.005f)
+        doors[which] = door
 
         // A counter or bed and one coloured prop, seen when the roof lifts.
         house.part(palette.box(0.09f, 0.028f, 0.035f), palette.lit(0xB98F62), -0.03f, 0.018f, -0.045f)
@@ -102,8 +123,20 @@ class TownScene {
         val roof = house.group(0f, h, 0f)
         roof.part(palette.box(0.20f, 0.015f, 0.175f), palette.lit(roofHex), y = 0.0075f)
         roof.part(palette.box(0.13f, 0.010f, 0.11f), palette.lit(roofHex), y = 0.020f)
+        touchable(roof, "roof:${which.name}", 0.20f, 0.04f, 0.175f, 0.012f)
         roofs[which] = roof
         roofLift[which] = h
+    }
+
+    private fun touchable(entity: Entity, name: String, w: Float, h: Float, d: Float, up: Float = 0f) {
+        entity.setName(name)
+        entity.components.set(
+            CollisionComponent(
+                collisionShape = listOf(
+                    ShapeResource.createBox(Vector3(w, h, d)).offsetByTranslation(Vector3(0f, up, 0f))),
+                physicsMaterial = PhysicsMaterialResource()))
+        entity.components.set(InteractableComponent())
+        entity.components.set(HoverEffectComponent())
     }
 
     private data class Look(val height: Float, val wall: Int, val roof: Int, val prop: Int)
@@ -136,10 +169,10 @@ class TownScene {
         return on
     }
 
-    private fun cakeStand(): Entity {
+    private fun cakeStand(): Pair<Entity, Entity> {
         val stand = root.group(-0.50f, 0f, 0.32f)
         stand.part(palette.box(0.08f, 0.05f, 0.08f), palette.lit(0x9C7A55), y = 0.025f)
-        return cakeModel(stand.group(0f, 0.05f, 0f))
+        return stand to cakeModel(stand.group(0f, 0.05f, 0f))
     }
 
     private fun newspaperAndMusicSpot() {
@@ -167,17 +200,99 @@ class TownScene {
         statue.enabled = false
     }
 
-    fun draw(world: World, dt: Float) {
+    fun sunX(world: World) = Rules.SUN_MIN_X + (world.hour - Rules.MORNING_HOUR) /
+        (Rules.NIGHT_HOUR - Rules.MORNING_HOUR) * (Rules.SUN_MAX_X - Rules.SUN_MIN_X)
+
+    fun onEvent(event: WorldEvent, world: World) {
+        val water = 0x6CC6F0
+        when (event) {
+            is WorldEvent.Splash -> {
+                sfx.play(Sound.SPLASH)
+                particles.burst(water, Rules.FOUNTAIN_X, 0.05f, Rules.FOUNTAIN_Z, 45, 0.16f, 0.36f)
+            }
+            is WorldEvent.Screamed -> sfx.play(Sound.SCREAM)
+            is WorldEvent.Peeked -> peeker = event.who
+            is WorldEvent.CakeLanded -> {
+                sfx.play(Sound.CHIME)
+                particles.burst(0xF28BB0, event.x, 0.02f, Rules.HOLD_Z, 14, 0.1f, 0.18f)
+            }
+            is WorldEvent.CakeEaten -> {
+                val who = world[event.who].body
+                particles.burst(0xF6D7A0, who.x, 0.04f, who.z, 12, 0.08f, 0.15f)
+                sfx.play(Sound.SPARKLE)
+            }
+            is WorldEvent.Slice -> sfx.play(Sound.CHOMP)
+            is WorldEvent.Waved -> residents.getValue(event.who).waveLeft = 1.5f
+            is WorldEvent.WishGranted -> {
+                val who = world[event.who].body
+                sfx.play(Sound.SPARKLE)
+                particles.burst(0xFFE27A, who.x, who.y + 0.07f, who.z, 24, 0.08f, 0.2f)
+            }
+            else -> Unit
+        }
+    }
+
+    /** Doors open to let someone in, slam behind a hider, and open a crack to peek. */
+    private fun drawDoors(world: World, dt: Float) {
+        for (who in world.residents.values) {
+            val wasInside = who.id in indoors
+            if (who.inside) indoors.add(who.id) else indoors.remove(who.id)
+            if (who.inside && !wasInside && who.act == Act.HIDING) {
+                val at = Building.entries.minBy { abs(it.x - who.body.x) }
+                doorAngle[at] = 1.3f
+                sfx.play(Sound.SLAM)
+                particles.burst(0xCFC6B4, at.x, 0.01f, -0.155f, 8, 0.07f, 0.08f)
+            }
+        }
+        if (peeker?.let { world[it].act != Act.HIDING } == true) peeker = null
+        residents.forEach { (id, view) -> view.peeking = id == peeker }
+        for ((which, door) in doors) {
+            val peeked = peeker?.let { abs(world[it].body.x - which.x) < 0.02f } == true
+            val coming = world.residents.values.any {
+                !it.inside && !it.body.held && it.goal?.inside == true &&
+                    abs(it.body.x - which.x) < 0.02f && it.body.z < -0.09f
+            }
+            var angle = doorAngle[which] ?: 0f
+            val want = if (peeked) 0.75f else if (coming) 1.3f else 0f
+            val speed = if (want < angle) 9f else 4f // shutting is faster
+            angle += (want - angle).coerceIn(-speed * dt, speed * dt)
+            doorAngle[which] = angle
+            door.turned(-angle)
+        }
+    }
+
+    private fun drawWeather(world: World) {
+        if (world.raining != rainSounding) {
+            rainSounding = world.raining
+            if (rainSounding) sfx.play(Sound.RAIN) else sfx.stop(Sound.RAIN)
+        }
+        if (world.raining) repeat(5) {
+            particles.emit(0x8FC4EC, random.nextFloat() * 1.1f - 0.55f, 0.46f, random.nextFloat() * 0.42f - 0.14f,
+                0f, -0.75f, 0f, 0f, 0.62f, 0.45f, 6f)
+        }
+        // Whoever was dunked drips all the way home.
+        for (who in world.residents.values) {
+            val dripping = who.act == Act.FIST ||
+                who.sentHome(world.t) && !who.inside && !who.body.held && who.act != Act.DUNKED
+            if (dripping && random.nextInt(4) == 0) particles.emit(0x6CC6F0,
+                who.body.x + particles.spread(0.012f), who.body.y + 0.05f, who.body.z + 0.01f,
+                0f, 0f, 0f, 0.5f, 0.5f, 0.8f)
+        }
+    }
+
+    fun draw(world: World, dt: Float, cakeGhost: Pair<Float, Float>?) {
+        drawDoors(world, dt)
+        drawWeather(world)
+        particles.update(dt)
         residents.forEach { (id, view) -> view.draw(world[id], world, dt, random) }
+        ghost.enabled = cakeGhost != null
+        cakeGhost?.let { (x, y) -> ghost.at(x, y, Rules.HOLD_Z) }
         drawSky(world)
 
         val night = Clock.isNight(world.t)
-        val dusk = world.hour >= 18f || night
-        for ((which, pair) in lamps) {
-            // Lights go off when the town is hiding or asleep.
-            val on = dusk && !night && world.residents.values.any {
-                it.inside && it.act != Act.HIDING && abs(it.body.x - which.x) < 0.02f
-            }
+        // Lights go off when anyone is hiding, and at night.
+        val on = !night && world.residents.values.none { it.act == Act.HIDING }
+        for ((_, pair) in lamps) {
             pair.first.enabled = on
             pair.second.enabled = !on
         }
@@ -185,18 +300,23 @@ class TownScene {
             val base = roofLift.getValue(which)
             roof.at(0f, if (world.roof == which) base + 0.15f else base, 0f)
         }
-        standCake.enabled = world.cakeOnStand
+        standCake.enabled = world.cakeOnStand && cakeGhost == null
         val lying = world.cake
         cake.enabled = lying != null
-        if (lying != null) cake.at(lying.x, 0f, Rules.HOLD_Z)
+        if (lying != null) {
+            // It falls, then shrinks as it is eaten.
+            val y = if (lying.state == CakeState.FALLING) 0.45f * lying.fallLeft else 0f
+            val eater = world.residents.values.firstOrNull { it.act == Act.EATING }
+            val size = if (eater == null) 1f else (0.45f + eater.actLeft / Rules.EAT_SECONDS * 0.55f)
+            cake.at(lying.x, y, Rules.HOLD_Z).scaled(size, size, size)
+        }
         statue.enabled = world.statue
     }
 
     private fun drawSky(world: World) {
         val night = Clock.isNight(world.t)
         val hour = world.hour
-        val x = Rules.SUN_MIN_X + (hour - Rules.MORNING_HOUR) / (Rules.NIGHT_HOUR - Rules.MORNING_HOUR) *
-            (Rules.SUN_MAX_X - Rules.SUN_MIN_X)
+        val x = sunX(world)
         sun.enabled = !night
         if (!night) sun.at(x, 0.45f + 0.15f * cos(PI.toFloat() * x / 1.2f), -0.05f)
         moon.enabled = night

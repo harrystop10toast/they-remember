@@ -1,0 +1,14 @@
+I TheyRemember: dev gus_fountain done, t=4.328873
+I TheyRemember: event Splash(who=GUS)
+I TheyRemember: dev next_morning done, t=26.055635
+I TheyRemember: event Screamed(who=GUS)
+I TheyRemember: dev see_hand done, t=26.60893
+I TheyRemember: dev drop_cake done, t=27.137787
+I TheyRemember: event CakeLanded(x=-0.3)
+I TheyRemember: state MINA trust=0.0 fear=45.0 act=HIDING inside=true
+I TheyRemember: state THEO trust=-8.0 fear=45.0 act=HIDING inside=true
+I TheyRemember: state GUS trust=-30.0 fear=46.8 act=HIDING inside=true
+I TheyRemember: state OLA trust=-8.0 fear=45.0 act=HIDING inside=true
+I TheyRemember: state BEX trust=0.0 fear=45.0 act=HIDING inside=true
+I TheyRemember: state WREN trust=-8.0 fear=45.0 act=HIDING inside=true
+I TheyRemember: dev state done, t=27.67997

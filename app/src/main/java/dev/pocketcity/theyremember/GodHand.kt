@@ -3,28 +3,39 @@ package dev.pocketcity.theyremember
 import android.os.SystemClock
 import android.util.Log
 import com.pico.spatial.ui.foundation.gesture.SpatialPointerInfo
+import dev.pocketcity.core.Building
 import dev.pocketcity.core.Gesture
 import dev.pocketcity.core.GodAction
 import dev.pocketcity.core.ResidentId
+import dev.pocketcity.core.Rules
 import dev.pocketcity.core.TapOrDrag
 
 /** Turns the pointer into god actions. It never touches the town itself. */
 class GodHand {
     private val gestures = TapOrDrag()
     private var pointer: Long? = null
-    private var target: ResidentId? = null
+    private var target = ""
     private var dragging = false
+    private var sunStart = 0f
     private val queued = mutableListOf<GodAction>()
 
     /** Town units per dp of pointer movement. */
     var townPerDp = 0f
+    /** Where the sun is now, so that a drag starts from it. */
+    var sunX = 0f
+    var cakeOnStand = true
+
+    /** While the cake is being dragged: how far along and above the ground it is. */
+    var cakeGhost: Pair<Float, Float>? = null
+        private set
 
     fun onPointer(info: SpatialPointerInfo, density: Float) {
         val id = info.pointerId.toString().hashCode().toLong()
         if (pointer == null) {
             val name = info.targetedEntity?.getName().orEmpty()
-            if (!info.pressed || !name.startsWith("res:")) return
-            target = ResidentId.valueOf(name.removePrefix("res:"))
+            if (!info.pressed || name.isEmpty()) return
+            target = name
+            sunStart = sunX
             pointer = id
         }
         if (pointer != id) return
@@ -42,26 +53,56 @@ class GodHand {
     }
 
     private fun apply(gesture: Gesture?) {
-        val who = target ?: return
         when (gesture) {
-            Gesture.Tap -> add(GodAction.Tap(who))
-            is Gesture.Drag -> {
-                if (!dragging) {
-                    dragging = true
-                    add(GodAction.Grab(who))
-                }
-                queued.add(GodAction.Carry(gesture.dx * townPerDp, -gesture.dy * townPerDp)) // screen y is down
-            }
-            is Gesture.Release -> {
-                dragging = false
-                add(GodAction.Release(gesture.cancelled))
-            }
+            Gesture.Tap -> tap()
+            is Gesture.Drag -> drag(gesture.dx * townPerDp, -gesture.dy * townPerDp) // screen y is down
+            is Gesture.Release -> release(gesture.cancelled)
             null -> Unit
         }
+    }
+
+    private fun resident() =
+        if (target.startsWith("res:")) ResidentId.valueOf(target.removePrefix("res:")) else null
+
+    private fun tap() {
+        resident()?.let { return add(GodAction.Tap(it)) }
+        if (target == "cloud") add(GodAction.TapCloud)
+        if (target == "sun") add(GodAction.SunGrab)
+        if (target.startsWith("roof:")) add(GodAction.TapRoof(Building.valueOf(target.removePrefix("roof:"))))
+    }
+
+    private fun drag(dx: Float, dy: Float) {
+        val who = resident()
+        val first = !dragging
+        dragging = true
+        when {
+            who != null -> {
+                if (first) add(GodAction.Grab(who))
+                queued.add(GodAction.Carry(dx, dy))
+            }
+            target == "sun" -> {
+                if (first) add(GodAction.SunGrab)
+                queued.add(GodAction.SunDrag(sunStart + dx))
+            }
+            target == "stand" && cakeOnStand ->
+                cakeGhost = (STAND_X + dx).coerceIn(Rules.HOLD_MIN_X, Rules.HOLD_MAX_X) to
+                    (0.10f + dy).coerceIn(0.04f, 0.30f)
+        }
+    }
+
+    private fun release(cancelled: Boolean) {
+        dragging = false
+        if (resident() != null) add(GodAction.Release(cancelled))
+        cakeGhost?.let { (x, _) -> if (!cancelled) add(GodAction.DropCake(x)) }
+        cakeGhost = null
     }
 
     private fun add(action: GodAction) {
         Log.i(TAG, "god $action")
         queued.add(action)
+    }
+
+    companion object {
+        const val STAND_X = -0.50f
     }
 }

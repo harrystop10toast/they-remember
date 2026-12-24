@@ -4,7 +4,12 @@ plugins {
     alias(libs.plugins.compose.compiler)
 }
 
+// Developer commands exist only in builds made with -PdevTools=true.
+val devTools = providers.gradleProperty("devTools").orNull == "true"
+
 android {
+    sourceSets["main"].java.srcDir(if (devTools) "src/devTools/java" else "src/noDevTools/java")
+
     namespace = "dev.pocketcity.theyremember"
     compileSdk = 35
 

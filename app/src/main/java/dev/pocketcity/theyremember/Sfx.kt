@@ -5,28 +5,63 @@ import android.media.AudioFormat
 import android.media.AudioTrack
 import android.util.Log
 import kotlin.math.PI
+import kotlin.math.exp
 import kotlin.math.sin
+import kotlin.random.Random
+
+enum class Sound { POP, LIFT, SPLASH, SCREAM, SLAM, CHIME, CHOMP, SPARKLE, RAIN }
+
+private const val RATE = 22_050
 
 /** Sounds synthesised in code: no audio files. */
 class Sfx {
-    private val beep = tone(hz = 880.0, seconds = 0.15)
+    private val noise = Random(3)
+    private var now = 0.0
 
-    fun beep() {
-        beep.stop()
-        beep.reloadStaticData()
-        beep.play()
-        Log.i(TAG, "beep playState=${beep.playState}")
+    private val tracks: Map<Sound, AudioTrack> = mapOf(
+        Sound.POP to make(0.09) { t -> wave(500 + 2500 * t) * exp(-30 * t) },
+        Sound.LIFT to make(0.25) { t -> wave(300 + 900 * t) * 0.6 * exp(-6 * t) },
+        Sound.SPLASH to make(0.8) { t -> hiss() * exp(-5 * t) + wave(160 - 90 * t) * exp(-9 * t) },
+        Sound.SCREAM to make(1.0) { t ->
+            // A wobbling, rising "aaah".
+            val f = 520 + 420 * t + 45 * sin(2 * PI * 11 * t)
+            (wave(f) * 0.6 + wave(f * 2) * 0.25 + wave(f * 3) * 0.15) * minOf(1.0, t * 20, (1.0 - t) * 6)
+        },
+        Sound.SLAM to make(0.25) { t -> (wave(90.0) + hiss() * 0.6) * exp(-22 * t) },
+        Sound.CHIME to make(0.7) { t ->
+            if (t < 0.18) wave(784.0) * exp(-6 * t) else wave(1175.0) * exp(-5 * (t - 0.18))
+        },
+        Sound.CHOMP to make(0.45) { t -> hiss() * (exp(-45 * (t % 0.15))) * 0.8 },
+        Sound.SPARKLE to make(0.6) { t -> wave(1320.0 + 660 * (t * 10).toInt()) * exp(-4 * t) * 0.5 },
+        Sound.RAIN to make(1.0, loop = true) { _ -> hiss() * 0.12 },
+    )
+
+    private fun wave(hz: Double): Double {
+        // Phase from the sample position, so that a sweep stays continuous enough for effects.
+        return sin(2 * PI * hz * now)
     }
 
-    fun release() = beep.release()
+    private fun hiss() = noise.nextDouble() * 2 - 1
 
-    private fun tone(hz: Double, seconds: Double): AudioTrack {
-        val rate = 44_100
-        val count = (rate * seconds).toInt()
+    fun play(sound: Sound) {
+        val track = tracks.getValue(sound)
+        track.stop()
+        track.reloadStaticData()
+        track.play()
+        Log.i(TAG, "sound $sound")
+    }
+
+    fun stop(sound: Sound) = tracks.getValue(sound).stop()
+
+    fun release() = tracks.values.forEach { it.release() }
+
+    private fun make(seconds: Double, loop: Boolean = false, f: (Double) -> Double): AudioTrack {
+        val count = (RATE * seconds).toInt()
         val samples = ShortArray(count) { i ->
-            // Short fade in and out so the tone does not click.
-            val envelope = minOf(1.0, i / 400.0, (count - i) / 1500.0)
-            (sin(2 * PI * hz * i / rate) * envelope * 0.5 * Short.MAX_VALUE).toInt().toShort()
+            now = i.toDouble() / RATE
+            // Short fade in and out so that nothing clicks.
+            val envelope = if (loop) 1.0 else minOf(1.0, i / 100.0, (count - i) / 300.0)
+            ((f(now) * envelope * 0.5).coerceIn(-1.0, 1.0) * Short.MAX_VALUE).toInt().toShort()
         }
         val track = AudioTrack.Builder()
             .setAudioAttributes(
@@ -37,13 +72,14 @@ class Sfx {
             .setAudioFormat(
                 AudioFormat.Builder()
                     .setEncoding(AudioFormat.ENCODING_PCM_16BIT)
-                    .setSampleRate(rate)
+                    .setSampleRate(RATE)
                     .setChannelMask(AudioFormat.CHANNEL_OUT_MONO)
                     .build())
             .setTransferMode(AudioTrack.MODE_STATIC)
             .setBufferSizeInBytes(count * 2)
             .build()
         track.write(samples, 0, count)
+        if (loop) track.setLoopPoints(0, count, -1)
         return track
     }
 }

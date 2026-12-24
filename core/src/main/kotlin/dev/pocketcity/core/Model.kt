@@ -43,11 +43,16 @@ class Resident(val id: ResidentId, x: Float, z: Float) {
         internal set
 
     /** Seconds left in a timed act. */
-    internal var actLeft = 0f
+    var actLeft = 0f
+        internal set
     internal var hideLeft = 0f
     internal var sentHomeUntil = 0f
     internal var slice: Point? = null
-    internal var goal: Spot? = null
+
+    /** Dunked and not allowed out again yet. */
+    fun sentHome(t: Float) = sentHomeUntil > t
+    var goal: Spot? = null
+        internal set
     internal val route = ArrayDeque<Point>()
     internal var sheltering = false
 

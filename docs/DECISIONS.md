@@ -40,3 +40,13 @@ Gate evidence in `docs/evidence/`: `m3-morning.png`, `m3-evening.png`, `m3-night
 - A tap beeps as a placeholder until the M4 sounds and bubbles.
 - Drag checked in the new scene: Gus was picked up, let go over the fountain and splashed. Emulator input uses the square `pico-cli capture screenshot` view, not the `--spatial` one.
 - Not yet seen on screen: lifted roofs, the dropped cake, the statue. The player has no control for sun, cloud, roof or cake until M4.
+
+## M4 (2026-12-24)
+
+- **Lines moved earlier than planned.** `lines.json` belongs to M6, but the story needs words to be judged. It holds 162 lines for the nine triggers M4 uses, in the final format; M6 adds the other six. "AAAH! THE HAND!" is in code.
+- Windows are lit all day and go dark when anyone is hiding, so "lights go off" can be seen. At night they are dark.
+- A bubble that has just appeared is not replaced by a lesser one for 2 s; before this, the HIDE line wiped each WARN line at once.
+- Dev commands live in `app/src/devTools`; a normal build compiles an empty stand-in (`app/src/noDevTools`). Checked: the normal APK has no dev action and ignores the broadcast.
+- **Emulator input quirk:** an injected tap or drag lands on whatever the gaze was on before it. Aim with a throwaway tap first.
+
+Gate evidence: `docs/evidence/m4-story.mp4` (no sound) and `m4-story.log`, played with injected pointer input. Still open: the user watches it and says whether it is funny.

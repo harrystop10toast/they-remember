@@ -34,6 +34,11 @@ class ResidentView(private val id: ResidentId, palette: Palette) {
     private var glanceLeft = 0f
     private var glanceYaw = 0f
     private var nextGlance = 2f + id.ordinal
+    private val arm: Entity
+    private val slice: Entity
+    var waveLeft = 0f
+    /** Set while this resident peeks round their own door. */
+    var peeking = false
 
     init {
         root.setName("res:${id.name}")
@@ -79,6 +84,12 @@ class ResidentView(private val id: ResidentId, palette: Palette) {
                 figure.part(palette.rod(0.003f, 0.013f), palette.lit(0x7A4F9A), y = 0.053f)
             }
         }
+        arm = figure.group(0.012f, 0.028f, 0f)
+        arm.part(palette.rod(0.022f, 0.0032f), coat, y = 0.011f)
+        arm.part(palette.ball(0.0045f), palette.lit(SKIN), y = 0.024f)
+        arm.enabled = false
+        slice = figure.part(palette.box(0.012f, 0.009f, 0.010f), palette.lit(0xF28BB0), 0f, 0.022f, 0.018f)
+        slice.enabled = false
         root.components.set(
             CollisionComponent(
                 collisionShape = listOf(
@@ -98,7 +109,11 @@ class ResidentView(private val id: ResidentId, palette: Palette) {
         // Indoors: hidden, unless the roof is off, in which case stand on the floor inside.
         val building = Building.entries.firstOrNull { atHome && abs(x - it.x) < 0.02f }
         val peekedAt = building != null && building == world.roof
-        root.enabled = !atHome || peekedAt
+        root.enabled = !atHome || peekedAt || peeking
+        if (peeking && atHome) {
+            x += 0.009f
+            z = -0.158f
+        }
         if (peekedAt) {
             z = -0.23f
             x += if (id == ResidentId.WREN) 0.03f else 0f
@@ -145,6 +160,19 @@ class ResidentView(private val id: ResidentId, palette: Palette) {
         }
         val turn = atan2(sin(targetYaw - yaw), kotlin.math.cos(targetYaw - yaw))
         yaw += turn * (dt * 10f).coerceAtMost(1f)
+
+        waveLeft -= dt
+        // The arm points at the sky, shakes a fist, or waves.
+        val roll = when {
+            who.act == Act.SCREAM -> -0.35f
+            who.act == Act.FIST -> -0.6f + sin(phase * 14f) * 0.35f
+            waveLeft > 0f -> -0.9f + sin(phase * 10f) * 0.4f
+            else -> null
+        }
+        arm.enabled = roll != null
+        if (roll != null) arm.rolled(roll)
+        slice.enabled = who.act == Act.LOOK_UP
+        if (who.act == Act.EATING) pitch = 0.25f + sin(phase * 9f) * 0.25f
 
         root.at(x, y, z)
         figure.turned(yaw, pitch).scaled(1f, squash, 1f)

@@ -1,0 +1,284 @@
+{
+ "mina": {
+  "WISH_HINT": [
+   "If Theo came over, I'd... um... never mind.",
+   "I baked two buns. No reason...",
+   "Flowers are nice. So are... florists..."
+  ],
+  "PICKED_UP": [
+   "Oh! I left the oven on...",
+   "Um... this is very high...",
+   "Not the apron, please..."
+  ],
+  "PUT_DOWN": [
+   "Oh... ground. Lovely ground.",
+   "Thank you... I think...",
+   "My buns are still warm..."
+  ],
+  "FOUNTAIN": [
+   "I'm... soggy...",
+   "My hat... it floats...",
+   "Why me... why the water..."
+  ],
+  "WITNESS": [
+   "Did you see... the hand...",
+   "Oh no... oh no no...",
+   "I saw nothing... I saw it all..."
+  ],
+  "WARN": [
+   "Flour sacks! I'll hide in them...",
+   "Not the Hand... not today...",
+   "I'm locking... everything..."
+  ],
+  "HIDE": [
+   "I'm not here... I'm bread...",
+   "Shhh... just a loaf...",
+   "Tell Theo I... no, don't."
+  ],
+  "CAKE": [
+   "Cake... better than mine...",
+   "Maybe the Hand is... sorry?",
+   "It's safe... I think... yum."
+  ],
+  "MORNING_AFTER": [
+   "I dreamt of wet fingers...",
+   "Is it... still up there?",
+   "I kept one eye on the sky..."
+  ]
+ },
+ "theo": {
+  "WISH_HINT": [
+   "My petunias beg for rain, and so do I.",
+   "Fern says the clouds are shy lately.",
+   "A little drizzle would do wonders."
+  ],
+  "PICKED_UP": [
+   "Who'll water Fern?!",
+   "I'm being repotted!",
+   "Careful, I bruise like a peach."
+  ],
+  "PUT_DOWN": [
+   "Good soil. Very good soil.",
+   "Back to my roots.",
+   "Fern, you'll never guess."
+  ],
+  "FOUNTAIN": [
+   "Even roses hate this much water!",
+   "I've been over-watered.",
+   "Fern, avenge me."
+  ],
+  "WITNESS": [
+   "Look away, petunias.",
+   "Did you see that, Fern?",
+   "That hand has no green thumb."
+  ],
+  "WARN": [
+   "Indoors, little buds! All of you!",
+   "Wilt later, run now!",
+   "Fern, we're leaving!"
+  ],
+  "HIDE": [
+   "Be a plant. Be very still.",
+   "I'm a shrub. Carry on.",
+   "Hush, Fern. Hush."
+  ],
+  "CAKE": [
+   "A peace offering, with a cherry!",
+   "Sweet as clover. All is well.",
+   "Fern says we may forgive."
+  ],
+  "MORNING_AFTER": [
+   "The daisies heard everything.",
+   "Fern hardly slept a wink.",
+   "Even the cactus is nervous."
+  ]
+ },
+ "gus": {
+  "WISH_HINT": [
+   "Longest day ever. Every day.",
+   "Can the sun just clock off early?",
+   "My feet vote for bedtime."
+  ],
+  "PICKED_UP": [
+   "Put. Me. Down.",
+   "I've got mail to deliver!",
+   "Oh, brilliant. Flying now."
+  ],
+  "PUT_DOWN": [
+   "About time.",
+   "I'm filing a complaint.",
+   "Lost two letters. Thanks."
+  ],
+  "FOUNTAIN": [
+   "MY STAMPS! All of them!",
+   "Forty years dry. Forty!",
+   "Wet socks. You monster."
+  ],
+  "WITNESS": [
+   "Typical. Just typical.",
+   "That's going in my report.",
+   "Don't look up. Don't."
+  ],
+  "WARN": [
+   "Told you! Nobody listens!",
+   "Inside! Move those legs!",
+   "It's back and it's smug."
+  ],
+  "HIDE": [
+   "I'm off duty. Forever.",
+   "No post today. Go away.",
+   "Still soggy. Still cross."
+  ],
+  "CAKE": [
+   "Hmph. Decent cake, that.",
+   "Fine. It's safe. Mostly.",
+   "One slice. I'm not forgiving."
+  ],
+  "MORNING_AFTER": [
+   "I squelched all night.",
+   "My cap still drips.",
+   "I know what you did."
+  ]
+ },
+ "ola": {
+  "WISH_HINT": [
+   "I'd give anything to see it all from up high!",
+   "Imagine the gossip from up there!",
+   "From the sky I'd know EVERYTHING."
+  ],
+  "PICKED_UP": [
+   "I can see into ten thousand windows!",
+   "The whole world is watching me!",
+   "Higher! I mean, help!"
+  ],
+  "PUT_DOWN": [
+   "I flew a hundred miles, at least!",
+   "Wait till the whole town hears!",
+   "My glasses nearly left the country!"
+  ],
+  "FOUNTAIN": [
+   "I was under for SEVEN HOURS!",
+   "The fountain is bottomless! I saw!",
+   "Every book I own felt that!"
+  ],
+  "WITNESS": [
+   "A hand bigger than the sky!",
+   "He went a mile into the air!",
+   "I must tell EVERYONE."
+  ],
+  "WARN": [
+   "It eats librarians! Probably!",
+   "A thousand hands! Run!",
+   "The biggest scandal of the century!"
+  ],
+  "HIDE": [
+   "I'm the quietest person in history!",
+   "Under all the atlases I go!",
+   "I shall whisper this forever."
+  ],
+  "CAKE": [
+   "The largest cake ever baked!",
+   "It's SO safe. Historically safe!",
+   "The Hand apologises! Stop press!"
+  ],
+  "MORNING_AFTER": [
+   "I told four hundred people. Twice.",
+   "I didn't sleep for a year!",
+   "The sky blinked at me. Truly!"
+  ]
+ },
+ "bex": {
+  "WISH_HINT": [
+   "I dare you to bring me customers!",
+   "Empty tables. Do something, big hand.",
+   "Drop 'em by my door, if you dare."
+  ],
+  "PICKED_UP": [
+   "Ha! Higher, chicken!",
+   "Is that all you've got?",
+   "Dare you to spin me!"
+  ],
+  "PUT_DOWN": [
+   "Aww, over already?",
+   "Next time, no hands!",
+   "Coward's landing."
+  ],
+  "FOUNTAIN": [
+   "HA! Again! Again!",
+   "Best swim all week!",
+   "Bet you can't do that twice!"
+  ],
+  "WITNESS": [
+   "Ooh, nice splash.",
+   "I'd have gone higher.",
+   "Seven out of ten, big hand."
+  ],
+  "WARN": [
+   "Scared? Me? ...Is my door open?",
+   "Fine, I'll race you inside!",
+   "Last one in's a soggy bun!"
+  ],
+  "HIDE": [
+   "I'm not hiding. I'm lurking.",
+   "Dare you to knock.",
+   "Just... resting. Behind a table."
+  ],
+  "CAKE": [
+   "Ate it. Not dead. Come out!",
+   "Is that all it takes? Yes. Come on!",
+   "It's safe, you big chickens!"
+  ],
+  "MORNING_AFTER": [
+   "Still moping? It's only water!",
+   "Dare you to wave at the sky.",
+   "I say we take it on."
+  ]
+ },
+ "wren": {
+  "WISH_HINT": [
+   "A song is lonely with no ears...",
+   "Would someone drift this way and listen?",
+   "I play to the pigeons. They leave."
+  ],
+  "PICKED_UP": [
+   "I am a leaf on a strange wind.",
+   "Mind the strings, sweet sky.",
+   "The clouds have fingers..."
+  ],
+  "PUT_DOWN": [
+   "The earth hums hello.",
+   "A soft landing, in G major.",
+   "My heart is still up there."
+  ],
+  "FOUNTAIN": [
+   "I am but a wet chord...",
+   "My guitar weeps. So do I.",
+   "The water sang. I didn't."
+  ],
+  "WITNESS": [
+   "A splash, in a minor key.",
+   "The sky reached down...",
+   "I'll write a ballad. A sad one."
+  ],
+  "WARN": [
+   "Fly, little notes, fly!",
+   "The sky grows fingers. Run.",
+   "Silence, strings. It listens."
+  ],
+  "HIDE": [
+   "I am the rest between notes.",
+   "Hush... the song is hiding.",
+   "La... no. Not even la."
+  ],
+  "CAKE": [
+   "Frosting, the language of sorry.",
+   "Sweetness falls. We may sing again.",
+   "The sky baked us a verse."
+  ],
+  "MORNING_AFTER": [
+   "Dawn, and still it watches.",
+   "I dreamt the clouds had thumbs.",
+   "A new verse: beware above."
+  ]
+ }
+}

@@ -5,7 +5,8 @@ enum class CakeState { FALLING, WAITING, CLAIMED }
 class Cake(val x: Float) {
     var state = CakeState.FALLING
         internal set
-    internal var fallLeft = Rules.FALL_SECONDS
+    var fallLeft = Rules.FALL_SECONDS
+        internal set
     val spot get() = Point(x, Rules.HOLD_Z)
 }
 

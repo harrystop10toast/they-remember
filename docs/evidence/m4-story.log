@@ -1,0 +1,54 @@
+--------- beginning of main
+12-24 10:47:04.262  8455  8455 I TheyRemember: town added rootScale=0.9846154
+12-24 10:47:04.287  8455  8455 I TheyRemember: day 1 began
+12-24 10:47:08.664  8455  8455 I TheyRemember: god Tap(who=GUS)
+12-24 10:47:08.678  8455  8455 I TheyRemember: sound POP
+12-24 10:47:08.679  8455  8455 I TheyRemember: bubble GUS: Longest day ever. Every day.
+12-24 10:47:10.138  8455  8455 I TheyRemember: god Grab(who=GUS)
+12-24 10:47:10.143  8455  8455 I TheyRemember: sound LIFT
+12-24 10:47:10.144  8455  8455 I TheyRemember: bubble GUS: Oh, brilliant. Flying now.
+12-24 10:47:12.287  8455  8455 I TheyRemember: god Release(cancelled=false)
+12-24 10:47:12.637  8455  8455 I TheyRemember: event Splash(who=GUS)
+12-24 10:47:12.648  8455  8455 I TheyRemember: sound SPLASH
+12-24 10:47:12.672  8455  8455 I TheyRemember: bubble GUS: MY STAMPS! All of them!
+12-24 10:47:12.672  8455  8455 I TheyRemember: bubble WREN: I'll write a ballad. A sad one.
+12-24 10:47:18.498  8455  8455 I TheyRemember: god SunGrab
+12-24 10:47:18.504  8455  8455 I TheyRemember: event Hid(who=GUS)
+12-24 10:47:18.504  8455  8455 I TheyRemember: bubble GUS: No post today. Go away.
+12-24 10:47:19.955  8455  8455 I TheyRemember: god SunGrab
+12-24 10:47:35.822  8455  8455 I TheyRemember: day 2 began
+12-24 10:47:44.504  8455  8455 I TheyRemember: event CameOut(who=GUS)
+12-24 10:47:50.823  8455  8455 I TheyRemember: event PaperDelivered(paper=Paper(day=2, lead=Story(kind=FOUNTAIN, who=GUS, headline=0), second=null, footer=8))
+12-24 10:47:50.824  8455  8455 I TheyRemember: bubble GUS: My cap still drips.
+12-24 10:47:59.715  8455  8455 I TheyRemember: god TapRoof(building=LIBRARY)
+12-24 10:47:59.738  8455  8455 I TheyRemember: sound POP
+12-24 10:47:59.738  8455  8455 I TheyRemember: event Screamed(who=GUS)
+12-24 10:47:59.761  8455  8455 I TheyRemember: sound SCREAM
+12-24 10:47:59.761  8455  8455 I TheyRemember: bubble GUS: AAAH! THE HAND!
+12-24 10:47:59.761  8455  8455 I TheyRemember: event LookedUp(who=OLA)
+12-24 10:48:00.722  8455  8455 I TheyRemember: event Warned
+12-24 10:48:00.722  8455  8455 I TheyRemember: bubble MINA: Flour sacks! I'll hide in them...
+12-24 10:48:00.722  8455  8455 I TheyRemember: event Hid(who=MINA)
+12-24 10:48:00.722  8455  8455 I TheyRemember: event Hid(who=THEO)
+12-24 10:48:00.722  8455  8455 I TheyRemember: event Hid(who=GUS)
+12-24 10:48:00.722  8455  8455 I TheyRemember: event Hid(who=OLA)
+12-24 10:48:00.722  8455  8455 I TheyRemember: event Hid(who=BEX)
+12-24 10:48:00.722  8455  8455 I TheyRemember: event Hid(who=WREN)
+12-24 10:48:00.828  8455  8455 I TheyRemember: sound SLAM
+12-24 10:48:00.847  8455  8455 I TheyRemember: sound SLAM
+12-24 10:48:02.986  8455  8455 I TheyRemember: sound SLAM
+12-24 10:48:03.924  8455  8455 I TheyRemember: sound SLAM
+12-24 10:48:05.867  8455  8455 I TheyRemember: god DropCake(x=-0.26189902)
+12-24 10:48:06.221  8455  8455 I TheyRemember: event CakeLanded(x=-0.26189902)
+12-24 10:48:06.236  8455  8455 I TheyRemember: sound CHIME
+12-24 10:48:09.237  8455  8455 I TheyRemember: event Peeked(who=BEX)
+12-24 10:48:25.888  8455  8455 I TheyRemember: event CakeEaten(who=BEX)
+12-24 10:48:25.935  8455  8455 I TheyRemember: sound SPARKLE
+12-24 10:48:25.935  8455  8455 I TheyRemember: bubble BEX: It's safe, you big chickens!
+12-24 10:48:25.935  8455  8455 I TheyRemember: event CameOut(who=MINA)
+12-24 10:48:25.936  8455  8455 I TheyRemember: event CameOut(who=THEO)
+12-24 10:48:25.936  8455  8455 I TheyRemember: event CameOut(who=OLA)
+12-24 10:48:25.936  8455  8455 I TheyRemember: event CameOut(who=WREN)
+12-24 10:48:30.704  8455  8455 I TheyRemember: event CameOut(who=GUS)
+12-24 10:48:42.438  8455  8455 I TheyRemember: event Slice(who=GUS)
+12-24 10:48:42.452  8455  8455 I TheyRemember: sound CHOMP

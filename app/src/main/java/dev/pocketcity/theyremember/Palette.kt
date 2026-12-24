@@ -61,6 +61,12 @@ fun Entity.turned(yaw: Float, pitch: Float = 0f): Entity {
     return this
 }
 
+/** Lean to the side, in radians. */
+fun Entity.rolled(roll: Float): Entity {
+    components[TransformComponent::class.java]?.setQuaternion(Quat(Vector3(0f, 0f, 1f), roll))
+    return this
+}
+
 fun Entity.part(mesh: MeshResource, material: Material, x: Float = 0f, y: Float = 0f, z: Float = 0f): Entity {
     val child = ModelEntity(mesh, material)
     addChild(child)
