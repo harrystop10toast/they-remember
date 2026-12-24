@@ -46,6 +46,12 @@ class World {
         internal set
     var gusBlocks = 0
         internal set
+    /** Gus is standing by the fountain with his umbrella right now. */
+    var gusOnGuard = false
+        internal set
+    /** Sideways shakes of whoever is being held, for their spin. */
+    var heldFlips = 0
+        internal set
     var umbrellaDropped = false
         internal set
     var roof: Building? = null

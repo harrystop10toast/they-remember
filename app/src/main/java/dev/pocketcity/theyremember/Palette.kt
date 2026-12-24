@@ -21,6 +21,9 @@ class Palette {
     private val boxes = HashMap<List<Float>, MeshResource>()
     private val balls = HashMap<Float, MeshResource>()
     private val rods = HashMap<Pair<Float, Float>, MeshResource>()
+    private val cones = HashMap<Pair<Float, Float>, MeshResource>()
+
+    fun cone(height: Float, radius: Float) = cones.getOrPut(height to radius) { MeshResource.createCone(height, radius) }
 
     fun lit(hex: Int): PhysicallyBasedMaterial = lit.getOrPut(hex) {
         PhysicallyBasedMaterial.create(BlendingMode.OPAQUE).apply {

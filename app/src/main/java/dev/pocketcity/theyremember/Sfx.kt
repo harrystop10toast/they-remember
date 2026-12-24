@@ -9,7 +9,7 @@ import kotlin.math.exp
 import kotlin.math.sin
 import kotlin.random.Random
 
-enum class Sound { POP, LIFT, SPLASH, SCREAM, SLAM, CHIME, CHOMP, SPARKLE, RAIN }
+enum class Sound { POP, LIFT, SPLASH, SCREAM, SLAM, CHIME, CHOMP, SPARKLE, RAIN, BOING, DING }
 
 private const val RATE = 22_050
 
@@ -33,6 +33,8 @@ class Sfx {
         },
         Sound.CHOMP to make(0.45) { t -> hiss() * (exp(-45 * (t % 0.15))) * 0.8 },
         Sound.SPARKLE to make(0.6) { t -> wave(1320.0 + 660 * (t * 10).toInt()) * exp(-4 * t) * 0.5 },
+        Sound.BOING to make(0.6) { t -> wave(150.0 + 220 * exp(-5 * t) * (1 + 0.5 * sin(2 * PI * 14 * t))) * exp(-4 * t) },
+        Sound.DING to make(0.5) { t -> (wave(1568.0) + wave(2352.0) * 0.4) * exp(-7 * t) * 0.7 },
         Sound.RAIN to make(1.0, loop = true) { _ -> hiss() * 0.12 },
     )
 

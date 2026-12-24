@@ -19,6 +19,33 @@ import dev.pocketcity.core.Simulation
  */
 fun startDevTools(context: Context, sim: Simulation, step: (List<GodAction>, Boolean) -> Unit): () -> Unit {
     val main = Handler(Looper.getMainLooper())
+    fun run(tenths: Int) = repeat(tenths) { step(emptyList(), true) }
+    fun until(t: Float) {
+        while (sim.world.t < t) step(emptyList(), true)
+    }
+
+    /** Waits for them to be out of doors, lifts them, carries them over and lets go. */
+    fun drop(id: ResidentId, x: Float, y: Float, shake: Boolean = false, quiet: Boolean = false) {
+        val world = sim.world
+        var tries = 0
+        while (tries++ < 1500 && (world[id].inside || world[id].body.falling)) step(emptyList(), true)
+        val from = world[id].body.x
+        fun carry(to: Float) =
+            step(listOf(GodAction.Carry((to - from) / Rules.GRAB_GAIN, (y - Rules.LIFT_Y) / Rules.GRAB_GAIN)), quiet)
+        step(listOf(GodAction.Grab(id)), quiet)
+        carry(from)
+        val moves = if (shake) listOf(0.2f, -0.1f, 0.2f, x) else listOf(x)
+        moves.forEachIndexed { i, to -> main.postDelayed({ carry(to) }, 250L * (i + 1)) }
+        main.postDelayed({ step(listOf(GodAction.Release()), quiet) }, 250L * moves.size + 900)
+        if (quiet) {
+            main.removeCallbacksAndMessages(null)
+            moves.forEach(::carry)
+            run(5)
+            step(listOf(GodAction.Release()), true)
+            run(60)
+        }
+    }
+
     val receiver = object : BroadcastReceiver() {
         override fun onReceive(context: Context, intent: Intent) {
             val world = sim.world
@@ -38,6 +65,19 @@ fun startDevTools(context: Context, sim: Simulation, step: (List<GodAction>, Boo
                     Log.i(TAG, "state ${it.id} trust=%.1f fear=%.1f act=${it.act} inside=${it.inside}"
                         .format(it.trust, it.fear))
                 }
+                // Set-ups for the fountain comedy. They fast-forward to the moment before the drop.
+                "gus_guard" -> {
+                    drop(ResidentId.GUS, 0f, Rules.LIFT_Y, quiet = true)
+                    until(Clock.at(world.day + 1, Rules.PAPER_HOUR) + 0.2f)
+                    step(listOf(GodAction.Tap(ResidentId.OLA)), true)
+                    run(20)
+                    step(listOf(GodAction.DropCake(-0.3f)), true)
+                    run(600)
+                    until(Clock.at(world.day + 1, Rules.GUARD_FROM) + 0.5f)
+                }
+                "bonk" -> drop(ResidentId.MINA, 0.02f, Rules.LIFT_Y)
+                "boat" -> drop(ResidentId.GUS, 0f, Rules.LIFT_Y)
+                "dive_10" -> drop(ResidentId.BEX, 0f, 0.40f, shake = true)
                 else -> Log.w(TAG, "unknown dev command $cmd")
             }
             Log.i(TAG, "dev ${intent.getStringExtra("cmd")} done, t=${world.t}")

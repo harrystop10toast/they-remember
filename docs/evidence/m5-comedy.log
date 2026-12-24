@@ -1,0 +1,53 @@
+--------- beginning of main
+12-24 11:06:11.452 27028 27028 I TheyRemember: town added rootScale=0.9846154
+12-24 11:06:11.550 27028 27028 I TheyRemember: day 1 began
+12-24 11:06:12.119 27028 27028 I TheyRemember: sound LIFT
+12-24 11:06:12.120 27028 27028 I TheyRemember: event Splash(who=GUS)
+12-24 11:06:12.161 27028 27028 I TheyRemember: event PaperDelivered(paper=Paper(day=2, lead=Story(kind=FOUNTAIN, who=GUS, headline=2), second=null, footer=5))
+12-24 11:06:12.173 27028 27028 I TheyRemember: sound POP
+12-24 11:06:12.173 27028 27028 I TheyRemember: event Screamed(who=GUS)
+12-24 11:06:12.174 27028 27028 I TheyRemember: event Warned
+12-24 11:06:12.174 27028 27028 I TheyRemember: event Hid(who=MINA)
+12-24 11:06:12.174 27028 27028 I TheyRemember: event Hid(who=THEO)
+12-24 11:06:12.174 27028 27028 I TheyRemember: event Hid(who=GUS)
+12-24 11:06:12.174 27028 27028 I TheyRemember: event Hid(who=OLA)
+12-24 11:06:12.174 27028 27028 I TheyRemember: event Hid(who=BEX)
+12-24 11:06:12.174 27028 27028 I TheyRemember: event Hid(who=WREN)
+12-24 11:06:12.174 27028 27028 I TheyRemember: event CakeLanded(x=-0.3)
+12-24 11:06:12.175 27028 27028 I TheyRemember: event Peeked(who=BEX)
+12-24 11:06:12.179 27028 27028 I TheyRemember: event CakeEaten(who=BEX)
+12-24 11:06:12.179 27028 27028 I TheyRemember: event CameOut(who=MINA)
+12-24 11:06:12.179 27028 27028 I TheyRemember: event CameOut(who=THEO)
+12-24 11:06:12.179 27028 27028 I TheyRemember: event CameOut(who=OLA)
+12-24 11:06:12.179 27028 27028 I TheyRemember: event CameOut(who=WREN)
+12-24 11:06:12.180 27028 27028 I TheyRemember: event CameOut(who=GUS)
+12-24 11:06:12.184 27028 27028 I TheyRemember: event Slice(who=GUS)
+12-24 11:06:12.205 27028 27028 I TheyRemember: event PaperDelivered(paper=Paper(day=3, lead=Story(kind=APOLOGY, who=BEX, headline=1), second=null, footer=2))
+12-24 11:06:12.205 27028 27028 I TheyRemember: event GusOnGuard
+12-24 11:06:12.206 27028 27028 I TheyRemember: dev gus_guard done, t=50.502014
+12-24 11:06:12.209 27028 27028 I TheyRemember: day 3 began
+12-24 11:06:17.313 27028 27028 I TheyRemember: sound LIFT
+12-24 11:06:17.313 27028 27028 I TheyRemember: dev bonk done, t=51.18684
+12-24 11:06:17.316 27028 27028 I TheyRemember: bubble MINA: Um... this is very high...
+12-24 11:06:18.481 27028 27028 I TheyRemember: event Bonk(saved=MINA, block=1)
+12-24 11:06:18.483 27028 27028 I TheyRemember: sound BOING
+12-24 11:06:18.500 27028 27028 I TheyRemember: bubble GUS: BOING!
+12-24 11:06:19.397 27028 27028 I TheyRemember: bubble MINA: Thank you, umbrella...
+12-24 11:06:24.579 27028 27028 I TheyRemember: sound LIFT
+12-24 11:06:24.579 27028 27028 I TheyRemember: dev boat done, t=52.149376
+12-24 11:06:24.584 27028 27028 I TheyRemember: bubble GUS: I've got mail to deliver!
+12-24 11:06:26.090 27028 27028 I TheyRemember: event Boat
+12-24 11:06:26.094 27028 27028 I TheyRemember: sound SPLASH
+12-24 11:06:30.185 27028 27028 I TheyRemember: event GusOnGuard
+12-24 11:06:33.758 27028 27028 I TheyRemember: sound LIFT
+12-24 11:06:33.758 27028 27028 I TheyRemember: dev dive_10 done, t=53.36746
+12-24 11:06:33.764 27028 27028 I TheyRemember: bubble BEX: Ha! Higher, chicken!
+12-24 11:06:36.025 27028 27028 I TheyRemember: event Splash(who=BEX)
+12-24 11:06:36.033 27028 27028 I TheyRemember: sound SPLASH
+12-24 11:06:36.056 27028 27028 I TheyRemember: event Dive(who=BEX, score=10, flips=2, cards=[ScoreCard(judge=MINA, score=10), ScoreCard(judge=OLA, score=10), ScoreCard(judge=GUS, score=5)])
+12-24 11:06:36.432 27028 27028 I TheyRemember: bubble BEX: Dare you to blink!
+12-24 11:06:36.926 27028 27028 I TheyRemember: sound DING
+12-24 11:06:37.430 27028 27028 I TheyRemember: sound DING
+12-24 11:06:37.942 27028 27028 I TheyRemember: sound DING
+12-24 11:06:38.414 27028 27028 I TheyRemember: bubble MINA: Um... I liked it very much.
+12-24 11:06:39.943 27028 27028 I TheyRemember: bubble GUS: It was... fine.

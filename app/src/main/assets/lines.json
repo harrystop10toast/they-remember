@@ -44,6 +44,21 @@
    "I dreamt of wet fingers...",
    "Is it... still up there?",
    "I kept one eye on the sky..."
+  ],
+  "BLOCKED": [
+   "Gus... you caught me...",
+   "Oh. That was... close.",
+   "Thank you, umbrella..."
+  ],
+  "DIVE": [
+   "I've never... done this before...",
+   "Watch me... or don't...",
+   "Here goes... everything..."
+  ],
+  "SCORE": [
+   "Lovely... like a souffle.",
+   "Um... I liked it very much.",
+   "That rose so nicely..."
   ]
  },
  "theo": {
@@ -91,6 +106,21 @@
    "The daisies heard everything.",
    "Fern hardly slept a wink.",
    "Even the cactus is nervous."
+  ],
+  "BLOCKED": [
+   "Saved, like a sapling in a gale!",
+   "Fern, he caught me!",
+   "Not a petal out of place."
+  ],
+  "DIVE": [
+   "Time to water myself!",
+   "Fern, hold my leaf.",
+   "In I go, roots first!"
+  ],
+  "SCORE": [
+   "It bloomed beautifully.",
+   "Very fresh. Like basil.",
+   "Fern gives it two fronds."
   ]
  },
  "gus": {
@@ -138,6 +168,21 @@
    "I squelched all night.",
    "My cap still drips.",
    "I know what you did."
+  ],
+  "BLOCKED": [
+   "Saved. By me. Obviously.",
+   "Don't mention it. Ever.",
+   "I'm not doing that twice."
+  ],
+  "DIVE": [
+   "If I must.",
+   "Post diving. Watch and learn.",
+   "Forty years dry. Why not."
+  ],
+  "SCORE": [
+   "Seen better parcels land.",
+   "Splashed my boots.",
+   "Hmph."
   ]
  },
  "ola": {
@@ -185,6 +230,21 @@
    "I told four hundred people. Twice.",
    "I didn't sleep for a year!",
    "The sky blinked at me. Truly!"
+  ],
+  "BLOCKED": [
+   "He caught me from a MILE up!",
+   "The greatest save in history!",
+   "I saw my whole library flash by!"
+  ],
+  "DIVE": [
+   "The highest dive ever recorded!",
+   "I can see three countries!",
+   "Tell absolutely everyone!"
+  ],
+  "SCORE": [
+   "Legendary! I'll write three books!",
+   "Never, ever seen the like!",
+   "The splash reached the moon!"
   ]
  },
  "bex": {
@@ -232,6 +292,21 @@
    "Still moping? It's only water!",
    "Dare you to wave at the sky.",
    "I say we take it on."
+  ],
+  "BLOCKED": [
+   "Aw, spoilsport!",
+   "Who asked you, umbrella man?",
+   "I was going to stick that!"
+  ],
+  "DIVE": [
+   "Watch THIS!",
+   "Higher! HIGHER!",
+   "Dare you to blink!"
+  ],
+  "SCORE": [
+   "Not bad! I'd do better.",
+   "Now THAT'S a splash.",
+   "Again, chicken!"
   ]
  },
  "wren": {
@@ -279,6 +354,21 @@
    "Dawn, and still it watches.",
    "I dreamt the clouds had thumbs.",
    "A new verse: beware above."
+  ],
+  "BLOCKED": [
+   "A soft catch, a gentle chord.",
+   "The umbrella sang to me.",
+   "Saved between two notes."
+  ],
+  "DIVE": [
+   "I fall like a song...",
+   "Listen for the splash...",
+   "One verse, straight down."
+  ],
+  "SCORE": [
+   "A dive in D major.",
+   "It shimmered, then sighed.",
+   "I'd put that in a ballad."
   ]
  }
 }

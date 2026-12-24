@@ -10,7 +10,7 @@ Built for the PICO Spatial program with the Spatial SDK (Kotlin). It runs in the
 |---|---|
 | M0 to M3: setup, risky parts, game rules, visible town | Done |
 | M4: the fountain story (controls, animation, sound, bubbles) | Playable, still being tuned |
-| M5: fountain comedy (umbrella guard, bonk, boat, dive, score cards) | Rules written and tested, not on screen |
+| M5: fountain comedy (umbrella guard, bonk, boat, dive, score cards) | On screen, not yet tried by hand |
 | M6: full dialogue, newspaper, wishes, saving | Rules partly written, not on screen |
 | M7 and M8: polish and submission | Not started |
 

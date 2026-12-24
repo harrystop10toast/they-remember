@@ -1,6 +1,7 @@
 package dev.pocketcity.theyremember
 
 import android.util.Log
+import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.padding
@@ -13,6 +14,8 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.withFrameNanos
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalDensity
@@ -58,6 +61,18 @@ private fun Label(text: String, size: Int) {
     }
 }
 
+/** Dark letters on cream, so that it can be read from where the player sits. */
+@Composable
+private fun Card(text: String, size: Int) {
+    Box(
+        Modifier.clip(RoundedCornerShape(36.dp))
+            .background(Color(0xFFFFFAEC))
+            .padding(horizontal = 36.dp, vertical = 18.dp)
+    ) {
+        Text(text, color = Color(0xFF2A1F33), fontSize = size.sp, fontWeight = FontWeight.Bold)
+    }
+}
+
 @Composable
 fun TownVolume() {
     val context = LocalContext.current
@@ -71,7 +86,7 @@ fun TownVolume() {
 
     val sfx = remember { Sfx() }
     val scene = remember { TownScene(sfx) }
-    val bubbles = remember { Bubbles(context) }
+    val bubbles = remember { Bubbles(context).also { scene.onSlam = it::hush } }
     val sim = remember { Simulation(Random(System.nanoTime())) }
     val hand = remember { GodHand() }
     val clock = remember { mutableStateOf(clockText(sim.world)) }
@@ -112,7 +127,7 @@ fun TownVolume() {
                 hand.cakeOnStand = sim.world.cakeOnStand
                 step(dt, hand.take())
                 scene.draw(sim.world, dt, hand.cakeGhost)
-                bubbles.update(sim.world, dt)
+                bubbles.update(sim.world, dt, if (scene.comedy.cards.any { it != null }) 0.25f else 0f)
                 clock.value = clockText(sim.world)
                 if (sim.world.day != loggedDay) {
                     loggedDay = sim.world.day
@@ -137,8 +152,15 @@ fun TownVolume() {
             }
             content.addEntity(scene.root)
             attachments.entity("hud")?.let { panel ->
-                panel.at(0f, groundY + 0.03f * rootScale, 0.43f * rootScale)
+                panel.at(0f, groundY - 0.022f * rootScale, 0.43f * rootScale)
                 content.addEntity(panel)
+            }
+            for (i in 0..2) {
+                attachments.entity("card:$i")?.let { panel ->
+                    panel.enabled = false
+                    scene.root.addChild(panel)
+                    scene.comedy.panels[i] = panel
+                }
             }
             ResidentId.entries.forEach { id ->
                 attachments.entity("bubble:${id.name}")?.let { panel ->
@@ -150,9 +172,12 @@ fun TownVolume() {
         },
         attachments = {
             AttachmentPanel(id = "hud") { Label(clock.value, 20) }
+            for (i in 0..2) {
+                AttachmentPanel(id = "card:$i") { scene.comedy.cards[i]?.let { Card(it, 72) } }
+            }
             ResidentId.entries.forEach { id ->
                 AttachmentPanel(id = "bubble:${id.name}") {
-                    bubbles.text[id]?.let { Label(it, 34) }
+                    bubbles.text[id]?.let { Card(it, 42) }
                 }
             }
         },

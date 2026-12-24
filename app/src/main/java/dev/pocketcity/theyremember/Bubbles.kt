@@ -13,14 +13,21 @@ import org.json.JSONObject
 import kotlin.math.abs
 import kotlin.random.Random
 
-/** At most two speech bubbles at once, 3.5 s each. WARN and CAKE come first. */
+/**
+ * At most two speech bubbles at once. Lines queue so that only one joke starts at a time,
+ * big moments get a beat of stillness first, and slammed doors get a moment of silence.
+ */
 class Bubbles(context: Context) {
+    private class Line(val who: ResidentId, val text: String, val rank: Int, val readyAt: Float, val expires: Float)
     private class Bubble(val who: ResidentId, val rank: Int, var left: Float)
 
     /** What each resident's panel shows. */
     val text = mutableStateMapOf<ResidentId, String>()
     val panels = HashMap<ResidentId, Entity>()
+    private val queue = mutableListOf<Line>()
     private val up = mutableListOf<Bubble>()
+    private var time = 0f
+    private var nextAt = 0f
     private val dialogue = Dialogue(load(context), Random(System.nanoTime()))
 
     private fun load(context: Context): Map<ResidentId, Map<Trigger, List<String>>> {
@@ -34,42 +41,69 @@ class Bubbles(context: Context) {
         }
     }
 
+    /** Nothing new for a moment: the doors have just slammed. */
+    fun hush() {
+        nextAt = maxOf(nextAt, time + 0.6f)
+    }
+
     fun onEvent(event: WorldEvent) {
         when (event) {
-            is WorldEvent.Say -> dialogue.pick(event.who, event.trigger)?.let {
-                show(event.who, it, rank(event.trigger))
+            is WorldEvent.Say -> say(event.who, event.trigger)
+            is WorldEvent.Slice -> say(event.who, Trigger.CAKE)
+            is WorldEvent.Screamed -> add(event.who, "AAAH! THE HAND!", 3, 0.4f)
+            is WorldEvent.Bonk -> add(ResidentId.GUS, "BOING!", 3, 0f)
+            WorldEvent.GusMissed -> add(ResidentId.GUS, "Oh, for... missed.", 3, 0.3f)
+            is WorldEvent.Dive -> if (event.cards.any { it.judge == ResidentId.GUS && it.score == 5 }) {
+                add(ResidentId.GUS, "It was... fine.", 3, 2.6f)
             }
-            is WorldEvent.Screamed -> show(event.who, "AAAH! THE HAND!", 3)
             else -> Unit
         }
     }
 
-    private fun rank(trigger: Trigger) = when (trigger) {
-        Trigger.WARN, Trigger.CAKE -> 2
-        Trigger.FOUNTAIN, Trigger.MORNING_AFTER, Trigger.PICKED_UP -> 1
-        else -> 0
+    private fun say(who: ResidentId, trigger: Trigger) {
+        val rank = when (trigger) {
+            Trigger.WARN, Trigger.CAKE, Trigger.DIVE -> 2
+            Trigger.FOUNTAIN, Trigger.MORNING_AFTER, Trigger.PICKED_UP, Trigger.BLOCKED -> 1
+            else -> 0
+        }
+        val wait = when (trigger) {
+            Trigger.FOUNTAIN, Trigger.DIVE -> 0.4f
+            Trigger.WITNESS -> 1.0f
+            Trigger.SCORE -> 2.4f
+            else -> 0f
+        }
+        dialogue.pick(who, trigger)?.let { add(who, it, rank, wait) }
     }
 
-    private fun show(who: ResidentId, line: String, rank: Int) {
-        // A line that has only just appeared is not pushed aside by a lesser one, so it can be read.
-        val own = up.firstOrNull { it.who == who }
-        if (own != null) {
-            if (own.rank > rank && own.left > SECONDS - READ_SECONDS) return
-            up.remove(own)
-            text.remove(who)
-        }
-        if (up.size >= 2) {
-            val weakest = up.minBy { it.rank * 100f + it.left }
-            if (weakest.rank > rank || weakest.rank == rank && weakest.left > SECONDS - 0.5f) return
-            up.remove(weakest)
-            text.remove(weakest.who)
-        }
-        up.add(Bubble(who, rank, SECONDS))
-        text[who] = line
-        Log.i(TAG, "bubble $who: $line")
+    private fun add(who: ResidentId, line: String, rank: Int, wait: Float) {
+        // Each resident waits to say only their most important line.
+        if (queue.any { it.who == who && it.rank > rank }) return
+        queue.removeAll { it.who == who }
+        queue.add(Line(who, line, rank, time + wait, time + wait + if (rank >= 1) 5f else 1.5f))
     }
 
-    fun update(world: World, dt: Float) {
+    private fun showNext() {
+        queue.removeAll { it.expires < time }
+        if (time < nextAt) return
+        val line = queue.filter { it.readyAt <= time }.maxByOrNull { it.rank } ?: return
+        val own = up.firstOrNull { it.who == line.who }
+        val victim = own ?: if (up.size >= 2) up.minBy { it.rank * 100f + it.left } else null
+        // A line that has only just appeared stays long enough to be read.
+        if (victim != null && (victim.rank > line.rank || victim.left > SECONDS - 1.6f)) return
+        if (victim != null) {
+            up.remove(victim)
+            text.remove(victim.who)
+        }
+        queue.remove(line)
+        up.add(Bubble(line.who, line.rank, SECONDS))
+        text[line.who] = line.text
+        nextAt = time + 0.9f
+        Log.i(TAG, "bubble ${line.who}: ${line.text}")
+    }
+
+    /** [floor] keeps the bubbles above anything else being shown, such as score cards. */
+    fun update(world: World, dt: Float, floor: Float) {
+        time += dt
         val each = up.iterator()
         while (each.hasNext()) {
             val bubble = each.next()
@@ -79,6 +113,7 @@ class Bubbles(context: Context) {
                 each.remove()
             }
         }
+        showNext()
         panels.forEach { (who, panel) -> panel.enabled = who in text }
         val placed = mutableListOf<Pair<Float, Float>>()
         for (bubble in up) {
@@ -86,16 +121,15 @@ class Bubbles(context: Context) {
             val resident = world[bubble.who]
             val body = resident.body
             // Kept in from the sides so that a long line is not cut off by the volume.
-            val x = body.x.coerceIn(-0.40f, 0.40f)
-            var y = if (resident.inside) 0.13f else body.y + 0.10f
-            while (placed.any { abs(it.first - x) < 0.36f && abs(it.second - y) < 0.045f }) y += 0.05f
+            val x = body.x.coerceIn(-0.34f, 0.34f)
+            var y = maxOf(floor, if (resident.inside) 0.16f else body.y + 0.155f)
+            while (placed.any { abs(it.first - x) < 0.46f && abs(it.second - y) < 0.06f }) y += 0.065f
             placed.add(x to y)
-            panel.at(x, y, if (resident.inside) -0.14f else body.z + 0.02f)
+            panel.at(x, y, if (resident.inside) -0.13f else body.z + 0.03f)
         }
     }
 
     private companion object {
         const val SECONDS = 3.5f
-        const val READ_SECONDS = 2f
     }
 }

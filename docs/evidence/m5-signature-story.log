@@ -1,0 +1,58 @@
+--------- beginning of main
+12-24 11:06:54.947 30259 30259 I TheyRemember: town added rootScale=0.9846154
+12-24 11:06:55.089 30259 30259 I TheyRemember: day 1 began
+12-24 11:06:57.627 30259 30259 I TheyRemember: god Tap(who=GUS)
+12-24 11:06:57.649 30259 30259 I TheyRemember: sound POP
+12-24 11:06:57.652 30259 30259 I TheyRemember: bubble GUS: My feet vote for bedtime.
+12-24 11:06:59.287 30259 30259 I TheyRemember: god Grab(who=GUS)
+12-24 11:06:59.305 30259 30259 I TheyRemember: sound LIFT
+12-24 11:06:59.310 30259 30259 I TheyRemember: bubble GUS: I've got mail to deliver!
+12-24 11:07:01.287 30259 30259 I TheyRemember: god Release(cancelled=false)
+12-24 11:07:01.628 30259 30259 I TheyRemember: event Splash(who=GUS)
+12-24 11:07:01.639 30259 30259 I TheyRemember: sound SPLASH
+12-24 11:07:02.011 30259 30259 I TheyRemember: bubble GUS: MY STAMPS! All of them!
+12-24 11:07:02.912 30259 30259 I TheyRemember: bubble THEO: Look away, petunias.
+12-24 11:07:07.664 30259 30259 I TheyRemember: god SunGrab
+12-24 11:07:07.667 30259 30259 I TheyRemember: event Hid(who=GUS)
+12-24 11:07:07.671 30259 30259 I TheyRemember: bubble GUS: Still soggy. Still cross.
+12-24 11:07:09.199 30259 30259 I TheyRemember: god SunGrab
+12-24 11:07:25.173 30259 30259 I TheyRemember: day 2 began
+12-24 11:07:35.411 30259 30259 I TheyRemember: event CameOut(who=GUS)
+12-24 11:07:42.153 30259 30259 I TheyRemember: event PaperDelivered(paper=Paper(day=2, lead=Story(kind=FOUNTAIN, who=GUS, headline=1), second=null, footer=8))
+12-24 11:07:42.168 30259 30259 I TheyRemember: bubble GUS: My cap still drips.
+12-24 11:07:49.487 30259 30259 I TheyRemember: god TapRoof(building=LIBRARY)
+12-24 11:07:49.545 30259 30259 I TheyRemember: sound POP
+12-24 11:07:49.546 30259 30259 I TheyRemember: event Screamed(who=GUS)
+12-24 11:07:50.283 30259 30259 I TheyRemember: sound SCREAM
+12-24 11:07:50.285 30259 30259 I TheyRemember: bubble GUS: AAAH! THE HAND!
+12-24 11:07:50.937 30259 30259 I TheyRemember: event Warned
+12-24 11:07:50.937 30259 30259 I TheyRemember: event Hid(who=MINA)
+12-24 11:07:50.937 30259 30259 I TheyRemember: event Hid(who=THEO)
+12-24 11:07:50.937 30259 30259 I TheyRemember: event Hid(who=GUS)
+12-24 11:07:50.937 30259 30259 I TheyRemember: event Hid(who=OLA)
+12-24 11:07:50.937 30259 30259 I TheyRemember: event Hid(who=BEX)
+12-24 11:07:50.937 30259 30259 I TheyRemember: event Hid(who=WREN)
+12-24 11:07:50.989 30259 30259 I TheyRemember: sound SLAM
+12-24 11:07:51.004 30259 30259 I TheyRemember: sound SLAM
+12-24 11:07:51.008 30259 30259 I TheyRemember: sound SLAM
+12-24 11:07:51.014 30259 30259 I TheyRemember: sound SLAM
+12-24 11:07:51.672 30259 30259 I TheyRemember: bubble MINA: Not the Hand... not today...
+12-24 11:07:53.841 30259 30259 I TheyRemember: sound SLAM
+12-24 11:07:54.406 30259 30259 I TheyRemember: sound SLAM
+12-24 11:07:54.976 30259 30259 I TheyRemember: bubble THEO: Wilt later, run now!
+12-24 11:07:55.778 30259 30259 I TheyRemember: god DropCake(x=-0.26275003)
+12-24 11:07:55.966 30259 30259 I TheyRemember: bubble OLA: It eats librarians! Probably!
+12-24 11:07:56.111 30259 30259 I TheyRemember: event CakeLanded(x=-0.26275003)
+12-24 11:07:56.120 30259 30259 I TheyRemember: sound CHIME
+12-24 11:07:59.133 30259 30259 I TheyRemember: event Peeked(who=BEX)
+12-24 11:08:15.469 30259 30259 I TheyRemember: event CakeEaten(who=BEX)
+12-24 11:08:15.500 30259 30259 I TheyRemember: sound SPARKLE
+12-24 11:08:15.500 30259 30259 I TheyRemember: event CameOut(who=MINA)
+12-24 11:08:15.500 30259 30259 I TheyRemember: event CameOut(who=THEO)
+12-24 11:08:15.500 30259 30259 I TheyRemember: event CameOut(who=OLA)
+12-24 11:08:15.500 30259 30259 I TheyRemember: event CameOut(who=WREN)
+12-24 11:08:15.502 30259 30259 I TheyRemember: bubble BEX: It's safe, you big chickens!
+12-24 11:08:19.481 30259 30259 I TheyRemember: event CameOut(who=GUS)
+12-24 11:08:31.252 30259 30259 I TheyRemember: event Slice(who=GUS)
+12-24 11:08:31.264 30259 30259 I TheyRemember: sound CHOMP
+12-24 11:08:31.267 30259 30259 I TheyRemember: bubble GUS: Hmph. Decent cake, that.

@@ -32,9 +32,10 @@ class TownScene(private val sfx: Sfx) {
     private val random = Random(1)
     private val residents = ResidentId.entries.associateWith { ResidentView(it, palette) }
 
-    private val roofs = HashMap<Building, Entity>()
-    private val lamps = HashMap<Building, Pair<Entity, Entity>>() // lit and dark windows
-    private val roofLift = HashMap<Building, Float>()
+    private val art = Art(root, palette)
+    val comedy = Comedy(root, palette, sfx)
+    private val rays: Entity
+    private var sparkle = 0f
     private val sunLight = Entity()
     private val light = DirectionalLightComponent(Color4(1f, 0.97f, 0.92f, 1f), 2000f)
     private val sun = root.group()
@@ -44,88 +45,37 @@ class TownScene(private val sfx: Sfx) {
     private val cake: Entity
     private val statue = root.group(Rules.STATUE_X, 0f, 0.20f)
     private val particles = Particles(root, palette)
-    private val doors = HashMap<Building, Entity>()
     private val doorAngle = HashMap<Building, Float>()
-    private val ghost = cakeModel(root.group())
+    private val ghost: Entity by lazy { cakeModel(root.group()) }
     private var peeker: ResidentId? = null
     private val indoors = mutableSetOf<ResidentId>()
     private var rainSounding = false
 
+    /** Called when a door slams, so that the jokes can wait a moment. */
+    var onSlam: () -> Unit = {}
+
     init {
-        ground()
-        Building.entries.forEach(::building)
-        awnings()
-        fountain()
+        rays = sun.group()
+        for (i in 0 until 10) {
+            val a = i * 0.628f
+            rays.part(palette.rod(0.022f, 0.004f), palette.glow(0xFFD44A), cos(a) * 0.052f, sin(a) * 0.052f, 0f)
+                .rolled(a - 1.5708f)
+        }
+        sky()
+        statueModel()
         val stand = cakeStand()
         standCake = stand.second
         cake = cakeModel(root.group())
         cake.enabled = false
-        newspaperAndMusicSpot()
-        sky()
-        statueModel()
         ghost.enabled = false
         touchable(stand.first, "stand", 0.10f, 0.11f, 0.10f, 0.05f)
-        touchable(sun, "sun", 0.11f, 0.11f, 0.08f)
+        touchable(sun, "sun", 0.12f, 0.12f, 0.08f)
         touchable(cloud, "cloud", 0.19f, 0.11f, 0.11f)
+        for ((which, house) in art.houses) touchable(house.roof, "roof:${which.name}", 0.20f, 0.06f, 0.175f, 0.025f)
 
         residents.values.forEach { root.addChild(it.root) }
         sunLight.components.set(light)
         root.addChild(sunLight)
-    }
-
-    private fun ground() {
-        root.part(palette.box(1.20f, 0.03f, 0.80f), palette.lit(0x6FA352), y = -0.015f)
-        root.part(palette.box(1.14f, 0.002f, 0.06f), palette.lit(0xCFC6B4), 0f, 0.001f, -0.095f) // sidewalk
-        root.part(palette.box(1.10f, 0.002f, 0.14f), palette.lit(0xD9BE93), 0f, 0.001f, 0.12f) // plaza
-        root.part(palette.rod(0.002f, 0.14f), palette.lit(0xD9BE93), 0f, 0.0015f, 0.12f)
-    }
-
-    private fun building(which: Building) {
-        val (height, wallHex, roofHex, propHex) = when (which) {
-            Building.BAKERY -> Look(0.16f, 0xF0D9A8, 0xB5562F, 0xC98A3C)
-            Building.FLOWER_SHOP -> Look(0.14f, 0xCFE3C0, 0x4E8C62, 0xE86A9E)
-            Building.CAFE -> Look(0.16f, 0xF2C4B4, 0x9C3B35, 0x7B4A2E)
-            Building.LIBRARY -> Look(0.20f, 0xC9CFE8, 0x4A4F86, 0x3F77B5)
-            Building.ROW_HOUSE -> Look(0.22f, 0xE9D27C, 0x6B5137, 0x8E5BB0)
-        }
-        val house = root.group(which.x, 0f, -0.24f)
-        val wall = palette.lit(wallHex)
-        val h = height - 0.025f
-        house.part(palette.box(0.18f, 0.004f, 0.16f), palette.lit(0x9C7A55), y = 0.002f) // floor
-        house.part(palette.box(0.18f, h, 0.008f), wall, 0f, h / 2, -0.076f)
-        for (side in listOf(-0.086f, 0.086f)) house.part(palette.box(0.008f, h, 0.16f), wall, side, h / 2, 0f)
-        for (side in listOf(-0.055f, 0.055f)) house.part(palette.box(0.070f, h, 0.008f), wall, side, h / 2, 0.076f)
-        house.part(palette.box(0.040f, h - 0.075f, 0.008f), wall, 0f, (h + 0.075f) / 2, 0.076f) // lintel
-        val door = house.group(-0.019f, 0f, 0.074f) // hinge on the left
-        door.part(palette.box(0.038f, 0.073f, 0.006f), palette.lit(0x7A4F32), 0.019f, 0.037f, 0f)
-        door.part(palette.ball(0.003f), palette.lit(0xF0C850), 0.030f, 0.036f, 0.005f)
-        doors[which] = door
-
-        // A counter or bed and one coloured prop, seen when the roof lifts.
-        house.part(palette.box(0.09f, 0.028f, 0.035f), palette.lit(0xB98F62), -0.03f, 0.018f, -0.045f)
-        house.part(palette.box(0.028f, 0.028f, 0.028f), palette.lit(propHex), 0.05f, 0.018f, -0.04f)
-
-        val lit = house.group()
-        val unlit = house.group()
-        for (side in listOf(-0.055f, 0.055f)) {
-            lit.part(palette.box(0.034f, 0.034f, 0.002f), palette.glow(0xFFD978), side, 0.06f, 0.081f)
-            unlit.part(palette.box(0.034f, 0.034f, 0.002f), palette.lit(0x35475E), side, 0.06f, 0.081f)
-        }
-        if (height >= 0.2f) {
-            for (side in listOf(-0.045f, 0.045f)) {
-                lit.part(palette.box(0.03f, 0.03f, 0.002f), palette.glow(0xFFD978), side, 0.135f, 0.081f)
-                unlit.part(palette.box(0.03f, 0.03f, 0.002f), palette.lit(0x35475E), side, 0.135f, 0.081f)
-            }
-        }
-        lit.enabled = false
-        lamps[which] = lit to unlit
-
-        val roof = house.group(0f, h, 0f)
-        roof.part(palette.box(0.20f, 0.015f, 0.175f), palette.lit(roofHex), y = 0.0075f)
-        roof.part(palette.box(0.13f, 0.010f, 0.11f), palette.lit(roofHex), y = 0.020f)
-        touchable(roof, "roof:${which.name}", 0.20f, 0.04f, 0.175f, 0.012f)
-        roofs[which] = roof
-        roofLift[which] = h
     }
 
     private fun touchable(entity: Entity, name: String, w: Float, h: Float, d: Float, up: Float = 0f) {
@@ -163,22 +113,24 @@ class TownScene(private val sfx: Sfx) {
     }
 
     private fun cakeModel(on: Entity): Entity {
-        on.part(palette.rod(0.018f, 0.026f), palette.lit(0xF6D7A0), y = 0.009f)
-        on.part(palette.rod(0.006f, 0.027f), palette.lit(0xF28BB0), y = 0.021f)
-        on.part(palette.ball(0.006f), palette.lit(0xC8202F), y = 0.028f)
+        on.part(palette.rod(0.004f, 0.036f), palette.lit(0xF4F0E6), y = 0.002f)
+        on.part(palette.rod(0.020f, 0.029f), palette.lit(0xF6D7A0), y = 0.014f)
+        on.part(palette.rod(0.004f, 0.0295f), palette.lit(0xC8506A), y = 0.015f)
+        on.part(palette.rod(0.007f, 0.030f), palette.lit(0xFF9FC0), y = 0.027f)
+        for (i in 0 until 7) {
+            val a = i * 0.898f
+            on.part(palette.ball(0.0045f), palette.lit(0xFFFFFF), cos(a) * 0.022f, 0.032f, sin(a) * 0.022f)
+        }
+        on.part(palette.ball(0.008f), palette.lit(0xD6202F), y = 0.037f)
         return on
     }
 
     private fun cakeStand(): Pair<Entity, Entity> {
         val stand = root.group(-0.50f, 0f, 0.32f)
-        stand.part(palette.box(0.08f, 0.05f, 0.08f), palette.lit(0x9C7A55), y = 0.025f)
-        return stand to cakeModel(stand.group(0f, 0.05f, 0f))
-    }
-
-    private fun newspaperAndMusicSpot() {
-        root.part(palette.box(0.06f, 0.01f, 0.08f), palette.lit(0xF5F2E8), 0.50f, 0.006f, 0.32f)
-        root.part(palette.box(0.045f, 0.002f, 0.010f), palette.lit(0x2A2A2A), 0.50f, 0.012f, 0.295f)
-        root.part(palette.rod(0.003f, 0.03f), palette.lit(0x7A4F9A), Rules.MUSIC_X, 0.003f, Rules.MUSIC_Z)
+        stand.part(palette.box(0.082f, 0.006f, 0.082f), palette.lit(0xFFF6E6), y = 0.052f)
+        stand.part(palette.box(0.070f, 0.048f, 0.070f), palette.lit(0xB4773F), y = 0.024f)
+        stand.part(palette.box(0.072f, 0.010f, 0.072f), palette.lit(0xE8554D), y = 0.040f)
+        return stand to cakeModel(stand.group(0f, 0.055f, 0f))
     }
 
     private fun sky() {
@@ -203,14 +155,27 @@ class TownScene(private val sfx: Sfx) {
     fun sunX(world: World) = Rules.SUN_MIN_X + (world.hour - Rules.MORNING_HOUR) /
         (Rules.NIGHT_HOUR - Rules.MORNING_HOUR) * (Rules.SUN_MAX_X - Rules.SUN_MIN_X)
 
+    private val later = mutableListOf<Pair<Float, () -> Unit>>()
+    private var time = 0f
+
     fun onEvent(event: WorldEvent, world: World) {
         val water = 0x6CC6F0
+        comedy.onEvent(event, residents)
         when (event) {
             is WorldEvent.Splash -> {
                 sfx.play(Sound.SPLASH)
                 particles.burst(water, Rules.FOUNTAIN_X, 0.05f, Rules.FOUNTAIN_Z, 45, 0.16f, 0.36f)
             }
-            is WorldEvent.Screamed -> sfx.play(Sound.SCREAM)
+            // Hold still for a beat before the big reaction.
+            is WorldEvent.Screamed -> later.add(time + 0.4f to { sfx.play(Sound.SCREAM) })
+            is WorldEvent.Bonk -> {
+                val gus = world[ResidentId.GUS].body
+                particles.burst(0xFFE27A, gus.x, 0.14f, gus.z, 18, 0.14f, 0.16f)
+            }
+            is WorldEvent.Dive -> {
+                residents.getValue(event.who).cheerLeft = Rules.UNDERWATER_SECONDS + 1.6f
+                if (event.score == 10) particles.burst(0xFFE27A, 0f, 0.16f, Rules.FOUNTAIN_Z, 40, 0.2f, 0.3f)
+            }
             is WorldEvent.Peeked -> peeker = event.who
             is WorldEvent.CakeLanded -> {
                 sfx.play(Sound.CHIME)
@@ -241,12 +206,14 @@ class TownScene(private val sfx: Sfx) {
                 val at = Building.entries.minBy { abs(it.x - who.body.x) }
                 doorAngle[at] = 1.3f
                 sfx.play(Sound.SLAM)
+                onSlam()
                 particles.burst(0xCFC6B4, at.x, 0.01f, -0.155f, 8, 0.07f, 0.08f)
             }
         }
         if (peeker?.let { world[it].act != Act.HIDING } == true) peeker = null
         residents.forEach { (id, view) -> view.peeking = id == peeker }
-        for ((which, door) in doors) {
+        for ((which, house) in art.houses) {
+            val door = house.door
             val peeked = peeker?.let { abs(world[it].body.x - which.x) < 0.02f } == true
             val coming = world.residents.values.any {
                 !it.inside && !it.body.held && it.goal?.inside == true &&
@@ -281,10 +248,21 @@ class TownScene(private val sfx: Sfx) {
     }
 
     fun draw(world: World, dt: Float, cakeGhost: Pair<Float, Float>?) {
+        time += dt
+        later.filter { it.first <= time }.also { later.removeAll(it) }.forEach { it.second() }
+        comedy.draw(world, dt)
+        // The fountain never stops.
+        sparkle += dt
+        while (sparkle > 0.07f) {
+            sparkle -= 0.07f
+            particles.emit(0xA8E6FF, particles.spread(0.006f), 0.10f, Rules.FOUNTAIN_Z + particles.spread(0.006f),
+                particles.spread(0.045f), 0.09f, particles.spread(0.045f), 0.5f, 0.45f, 0.7f)
+        }
+        rays.rolled(time * 0.25f)
         drawDoors(world, dt)
         drawWeather(world)
         particles.update(dt)
-        residents.forEach { (id, view) -> view.draw(world[id], world, dt, random) }
+        residents.forEach { (id, view) -> view.draw(world[id], world, dt, random, comedy.mark(id)) }
         ghost.enabled = cakeGhost != null
         cakeGhost?.let { (x, y) -> ghost.at(x, y, Rules.HOLD_Z) }
         drawSky(world)
@@ -292,14 +270,14 @@ class TownScene(private val sfx: Sfx) {
         val night = Clock.isNight(world.t)
         // Lights go off when anyone is hiding, and at night.
         val on = !night && world.residents.values.none { it.act == Act.HIDING }
-        for ((_, pair) in lamps) {
-            pair.first.enabled = on
-            pair.second.enabled = !on
+        for ((which, house) in art.houses) {
+            house.lit.enabled = on
+            house.dark.enabled = !on
+            house.roof.at(0f, house.roofHeight + if (world.roof == which) 0.15f else 0f, 0f)
         }
-        for ((which, roof) in roofs) {
-            val base = roofLift.getValue(which)
-            roof.at(0f, if (world.roof == which) base + 0.15f else base, 0f)
-        }
+        val dusk = night || world.hour >= 18f
+        art.lampsOn.enabled = dusk
+        art.lampsOff.enabled = !dusk
         standCake.enabled = world.cakeOnStand && cakeGhost == null
         val lying = world.cake
         cake.enabled = lying != null

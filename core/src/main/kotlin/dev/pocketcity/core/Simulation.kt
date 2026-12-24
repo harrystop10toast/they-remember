@@ -66,6 +66,7 @@ class Simulation(private val random: Random) {
                 val body = world[id].body
                 body.carry(action.dx, action.dy)
                 flips.move(body.handX)
+                world.heldFlips = flips.flips.coerceAtMost(Rules.MAX_FLIPS)
             }
             is GodAction.Release -> release(action.cancelled)
             GodAction.TapCloud -> {
@@ -96,6 +97,7 @@ class Simulation(private val random: Random) {
         who.body.grab()
         world.held = who.id
         flips = FlipCounter(who.body.x)
+        world.heldFlips = 0
         grabX = who.body.x
         grabY = who.body.y
         highSeconds = 0f
@@ -492,6 +494,7 @@ class Simulation(private val random: Random) {
             gus.sentHomeUntil <= world.t
         if (now && !guarding) pending.add(WorldEvent.GusOnGuard)
         guarding = now
+        world.gusOnGuard = now
     }
 
     private fun dateTime() =

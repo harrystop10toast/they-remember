@@ -50,3 +50,14 @@ Gate evidence in `docs/evidence/`: `m3-morning.png`, `m3-evening.png`, `m3-night
 - **Emulator input quirk:** an injected tap or drag lands on whatever the gaze was on before it. Aim with a throwaway tap first.
 
 Gate evidence: `docs/evidence/m4-story.mp4` (no sound) and `m4-story.log`, played with injected pointer input. Still open: the user watches it and says whether it is funny.
+
+## M5: fountain comedy and art pass
+
+- **Resident size changed (plan section 5).** Residents are drawn 1.5 times the first size (`PEOPLE` in `ResidentView.kt`), with a matching larger touch box, because faces could not be seen. Rules and positions are unchanged.
+- Art is still built from code (boxes, balls, rods, cones). Nothing was downloaded, so there are no asset licences to record.
+- Comic timing (plan 7.7): a 0.4 s hold before big reactions, 0.6 s of quiet after doors slam, and bubbles queued so one joke starts at a time.
+- Bubbles are dark text on cream, and move above the score cards while cards are up.
+- Core now exposes `gusOnGuard` and `heldFlips` for drawing. No rule changed.
+- Dev commands `gus_guard`, `bonk`, `boat`, `dive_10` set up each result. They exist only in `-PdevTools=true` builds.
+
+**Gate still open:** boat, dive and bonk were run through the dev commands, not by hand. The plain dunk was done with pointer input in the story run. Gus's miss and the retired umbrella have not been looked at. The user has not yet judged whether it is funny.
