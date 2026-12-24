@@ -31,3 +31,12 @@ No number from sections 5 to 7 was changed. Where the plan could be read two way
 Test note: `noOneGetsStuck` excuses someone who, during that night, was in the god's hand or busy with a cake.
 
 M2 gate: `./gradlew :core:test` passes, and the user accepted the fountain story (2026-12-24).
+
+## M3 (2026-12-24)
+
+Gate evidence in `docs/evidence/`: `m3-morning.png`, `m3-evening.png`, `m3-night.png` (nothing clipped), `m3-five-minute-run.log` (same process, no crash), `m3-reopen.log` (one town after reopening five times).
+
+- **The clock slows in an idle emulator.** After about 200 s without input the emulator drops its display to 1 Hz. The app then gets one frame a second and, because a step is capped at 0.1 s, game time runs ten times slower until the emulator is used again. It is not the app; the cap was left as it is.
+- A tap beeps as a placeholder until the M4 sounds and bubbles.
+- Drag checked in the new scene: Gus was picked up, let go over the fountain and splashed. Emulator input uses the square `pico-cli capture screenshot` view, not the `--spatial` one.
+- Not yet seen on screen: lifted roofs, the dropped cake, the statue. The player has no control for sun, cloud, roof or cake until M4.

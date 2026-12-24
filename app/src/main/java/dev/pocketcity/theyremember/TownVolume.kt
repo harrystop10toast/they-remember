@@ -1,6 +1,5 @@
 package dev.pocketcity.theyremember
 
-import android.os.SystemClock
 import android.util.Log
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.fillMaxSize
@@ -9,7 +8,10 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
 import androidx.compose.runtime.withFrameNanos
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
@@ -21,16 +23,17 @@ import com.pico.spatial.core.ecs.TransformComponent
 import com.pico.spatial.core.math.Vector3
 import com.pico.spatial.ui.design.Text
 import com.pico.spatial.ui.foundation.content.SpatialView
-import com.pico.spatial.ui.foundation.gesture.SpatialPointerInfo
 import com.pico.spatial.ui.foundation.gesture.TargetEntity
 import com.pico.spatial.ui.foundation.gesture.detectSpatialPointerEvent
 import com.pico.spatial.ui.foundation.material.backgroundMaterial
 import com.pico.spatial.ui.platform.LengthUnit
 import com.pico.spatial.ui.platform.LocalPhysicalLengthConverter
 import com.pico.spatial.ui.platform.Material
-import dev.pocketcity.core.Body
-import dev.pocketcity.core.Gesture
-import dev.pocketcity.core.TapOrDrag
+import dev.pocketcity.core.GodAction
+import dev.pocketcity.core.Simulation
+import dev.pocketcity.core.World
+import dev.pocketcity.core.WorldEvent
+import kotlin.random.Random
 
 const val TAG = "TheyRemember"
 
@@ -39,63 +42,9 @@ private val VOLUME_W = 1600.dp
 private val VOLUME_H = 1100.dp
 private val VOLUME_D = 1200.dp
 
-/** Holds the one resident's state and turns pointer samples into moves. */
-private class Hand(val scene: TownScene, val sfx: Sfx) {
-    val body = Body(-0.24f, 0.12f)
-    private val gestures = TapOrDrag()
-    private var pointer: Long? = null
-
-    /** Metres of volume per town unit, and the pointer's pixel-to-metre factor. */
-    var rootScale = 1f
-    var metresPerDp = 0f
-
-    fun onPointer(info: SpatialPointerInfo, density: Float) {
-        val id = info.pointerId.toString().hashCode().toLong()
-        if (pointer == null) {
-            if (!info.pressed || info.targetedEntity == null) return
-            pointer = id
-            Log.i(TAG, "press x=${info.x} y=${info.y} on=${info.targetedEntity?.getName()}")
-        }
-        if (pointer != id) return
-        val gesture = gestures.sample(info.x / density, info.y / density, info.pressed, SystemClock.uptimeMillis())
-        apply(gesture)
-        if (!info.pressed) {
-            Log.i(TAG, "up x=${info.x} y=${info.y} z=${info.z}")
-            pointer = null
-        }
-    }
-
-    fun frame(dt: Float) {
-        gestures.tick(SystemClock.uptimeMillis())?.let {
-            apply(it)
-            pointer = null
-        }
-        body.step(dt)
-        scene.resident.at(body.x, body.y, body.z)
-    }
-
-    private fun apply(gesture: Gesture?) {
-        when (gesture) {
-            is Gesture.Tap -> {
-                scene.toggleCoat()
-                sfx.beep()
-                Log.i(TAG, "tap")
-            }
-            is Gesture.Drag -> {
-                if (!body.held) {
-                    body.grab()
-                    Log.i(TAG, "grab x=${body.x}")
-                }
-                val toTown = metresPerDp / rootScale
-                body.carry(gesture.dx * toTown, -gesture.dy * toTown) // screen y is down, town y is up
-            }
-            is Gesture.Release -> {
-                body.release()
-                Log.i(TAG, "release x=${body.x} y=${body.y} cancelled=${gesture.cancelled}")
-            }
-            null -> Unit
-        }
-    }
+private fun clockText(world: World): String {
+    val minutes = ((world.hour % 1f) * 6).toInt() * 10
+    return "Day %d  %02d:%02d".format(world.day, world.hour.toInt(), minutes)
 }
 
 @Composable
@@ -111,9 +60,11 @@ fun TownVolume() {
 
     val sfx = remember { Sfx() }
     val scene = remember { TownScene() }
-    val hand = remember { Hand(scene, sfx) }
-    hand.rootScale = rootScale
-    hand.metresPerDp = converter.dpToLength(1000.dp, LengthUnit.Meters) / 1000f
+    val sim = remember { Simulation(Random(System.nanoTime())) }
+    val hand = remember { GodHand() }
+    val clock = remember { mutableStateOf(clockText(sim.world)) }
+    // The pointer moves in volume metres; the town is drawn at rootScale.
+    hand.townPerDp = converter.dpToLength(1000.dp, LengthUnit.Meters) / 1000f / rootScale
 
     DisposableEffect(Unit) {
         onDispose {
@@ -121,12 +72,24 @@ fun TownVolume() {
             sfx.release()
         }
     }
-    LaunchedEffect(hand) {
+    LaunchedEffect(sim) {
         var last = withFrameNanos { it }
+        var loggedDay = 0
         while (true) {
             withFrameNanos { now ->
-                hand.frame(((now - last) / 1e9f).coerceAtMost(0.1f))
+                val dt = ((now - last) / 1e9f).coerceAtMost(0.1f)
                 last = now
+                val actions = hand.take()
+                if (actions.any { it is GodAction.Tap }) sfx.beep() // placeholder until the M4 sounds
+                sim.step(dt, actions).forEach { event ->
+                    if (event !is WorldEvent.Say) Log.i(TAG, "event $event")
+                }
+                scene.draw(sim.world, dt)
+                clock.value = clockText(sim.world)
+                if (sim.world.day != loggedDay) {
+                    loggedDay = sim.world.day
+                    Log.i(TAG, "day $loggedDay began")
+                }
             }
         }
     }
@@ -139,25 +102,25 @@ fun TownVolume() {
             }
         },
         initial = { content, attachments ->
-            Log.i(TAG, "volume m=${width}x${height}x$depth rootScale=$rootScale density=$density")
+            Log.i(TAG, "town added rootScale=$rootScale")
             scene.root.components[TransformComponent::class.java]?.apply {
                 setPosition(Vector3(0f, groundY, 0f))
                 setScaleVector(Vector3(rootScale, rootScale, rootScale))
             }
             content.addEntity(scene.root)
-            attachments.entity("hello")?.let { panel ->
-                panel.at(0.45f * rootScale, groundY + 0.06f * rootScale, 0.38f * rootScale)
+            attachments.entity("hud")?.let { panel ->
+                panel.at(0f, groundY + 0.03f * rootScale, 0.43f * rootScale)
                 content.addEntity(panel)
             }
         },
         attachments = {
-            AttachmentPanel(id = "hello") {
+            AttachmentPanel(id = "hud") {
                 Box(
                     Modifier.clip(RoundedCornerShape(24.dp))
                         .backgroundMaterial(enable = true, style = Material.Regular)
                         .padding(horizontal = 32.dp, vertical = 16.dp)
                 ) {
-                    Text("hello")
+                    Text(clock.value)
                 }
             }
         },
