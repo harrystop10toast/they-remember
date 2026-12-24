@@ -40,12 +40,25 @@ class Body(x: Float, z: Float) {
         targetY = (Rules.LIFT_Y + dy * Rules.GRAB_GAIN).coerceIn(Rules.HOLD_MIN_Y, Rules.HOLD_MAX_Y)
     }
 
-    fun release() {
+    /** Where the hand is asking the resident to be, even if the glide has not caught up. */
+    val handX get() = if (held) targetX else x
+    val handY get() = if (held) targetY else y
+
+    /** Walking: stands on the ground at this spot. */
+    fun place(x: Float, z: Float) {
+        this.x = x
+        this.z = z
+        y = 0f
+        held = false
+        falling = false
+    }
+
+    fun release(landX: Float? = null) {
         if (!held) return
         held = false
         falling = true
         // A quick flick can release before the glide ends: land where the hand was.
-        x = targetX
+        x = landX ?: targetX
         z = Rules.HOLD_Z
         fromY = y
         elapsed = 0f

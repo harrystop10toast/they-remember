@@ -1,0 +1,30 @@
+day 1 10:00  YOU pick up Gus and drop him in the fountain.
+day 1 10:07  SPLASH. Gus is in the fountain.
+day 1 10:07  Theo saw it happen.
+day 1 10:07  Ola saw it happen.
+day 1 10:07  Wren saw it happen.
+          [after the splash] Mina fear 0 trust 0  Theo fear 20 trust -8  Gus fear 55 trust -30  Ola fear 20 trust -8  Bex fear 0 trust 0  Wren fear 20 trust -8
+day 2 08:00  The Daily Crumb lands. Lead story: FOUNTAIN (Gus).
+          [next morning] Mina fear 0 trust 0  Theo fear 17 trust -8  Gus fear 47 trust -30  Ola fear 17 trust -8  Bex fear 0 trust 0  Wren fear 17 trust -8
+day 2 08:12  YOU touch Ola.
+day 2 08:12  Gus points at the sky and SCREAMS.
+day 2 08:20  Everybody runs indoors. Doors slam. Lights go off.
+day 2 08:52  YOU leave a cake.
+day 2 08:55  A cake lands.
+day 2 09:19  A door opens a crack. Bex peeks out.
+day 2 11:35  Bex eats a slice and shouts that it is safe.
+day 2 11:35  Mina comes out.
+day 2 11:35  Theo comes out.
+day 2 11:35  Ola comes out.
+day 2 11:35  Wren comes out.
+day 2 12:07  Gus comes out.
+day 2 13:45  Last of all, Gus takes a slice and looks up at you.
+          [after the cake] Mina fear 20 trust 10  Theo fear 20 trust 2  Gus fear 22 trust 0  Ola fear 20 trust 2  Bex fear 10 trust 25  Wren fear 20 trust 2
+day 3 08:00  The Daily Crumb lands. Lead story: APOLOGY (Bex).
+day 3 08:00  Gus stands by the fountain with an umbrella, glaring upward.
+day 3 09:30  YOU try Mina over the fountain.
+day 3 09:35  BOING. Gus bats Mina to safety.
+day 3 09:56  YOU lift Bex high and let go over the fountain.
+day 3 10:03  SPLASH. Bex is in the fountain.
+day 3 10:03  Bex dives! Cards: Mina 7, Ola 7, Gus 4.
+          [day 3] Mina fear 0 trust 10  Theo fear 17 trust 2  Gus fear 18 trust 0  Ola fear 17 trust 2  Bex fear 9 trust 30  Wren fear 17 trust 2
