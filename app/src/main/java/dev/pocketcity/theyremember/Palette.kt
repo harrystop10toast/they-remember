@@ -33,6 +33,17 @@ class Palette {
         }
     }
 
+    private val glass = HashMap<Int, PhysicallyBasedMaterial>()
+
+    /** Smoother than paint, for windows and towers. */
+    fun glass(hex: Int): PhysicallyBasedMaterial = glass.getOrPut(hex) {
+        PhysicallyBasedMaterial.create(BlendingMode.OPAQUE).apply {
+            setBaseColor(rgb(hex))
+            setRoughness(0.2f)
+            setMetallic(0.15f)
+        }
+    }
+
     /** Ignores the lights: windows, the sun. */
     fun glow(hex: Int): UnlitMaterial = glow.getOrPut(hex) {
         UnlitMaterial.create(BlendingMode.OPAQUE).apply { setBaseColor(rgb(hex)) }

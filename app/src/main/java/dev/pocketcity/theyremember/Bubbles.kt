@@ -128,7 +128,7 @@ class Bubbles(context: Context) {
             val body = resident.body
             // Kept in from the sides so that a long line is not cut off by the volume.
             val x = body.x.coerceIn(-0.34f, 0.34f)
-            var y = maxOf(floor, if (resident.inside) 0.16f else body.y + 0.155f)
+            var y = maxOf(floor, if (resident.inside) 0.16f else body.y + 0.11f)
             while (placed.any { abs(it.first - x) < 0.46f && abs(it.second - y) < 0.085f }) y += 0.09f
             placed.add(x to y)
             panel.at(x, y, if (resident.inside) -0.13f else body.z + 0.03f)

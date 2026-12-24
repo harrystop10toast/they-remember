@@ -22,10 +22,10 @@ import kotlin.math.hypot
 import kotlin.math.sin
 import kotlin.random.Random
 
-private const val SKIN = 0xFFCFA3
+private const val SKIN = 0xD9A882
 private const val DARK = 0x1A1620
-/** Residents are drawn half as big again as the plan's first size, so that faces can be seen. */
-const val PEOPLE = 1.5f
+/** To scale with the cars and doors: about as tall as a car is high, and half as long. */
+const val PEOPLE = 0.8f
 
 /** Where a performance puts someone, instead of where the simulation has them. */
 class Mark(val x: Float, val y: Float, val z: Float, val away: Boolean = false)
@@ -61,12 +61,12 @@ class ResidentView(private val id: ResidentId, palette: Palette) {
         figure = root.group()
         val coat = palette.lit(
             when (id) {
-                ResidentId.MINA -> 0xFFF0CF
-                ResidentId.THEO -> 0x35A853
-                ResidentId.GUS -> 0x2F6BE0
-                ResidentId.OLA -> 0x9257D6
-                ResidentId.BEX -> 0xE8423A
-                ResidentId.WREN -> 0xFFC61A
+                ResidentId.MINA -> 0xD9CFBC
+                ResidentId.THEO -> 0x3F5E45
+                ResidentId.GUS -> 0x2F446B
+                ResidentId.OLA -> 0x5E4A6E
+                ResidentId.BEX -> 0x8A3A34
+                ResidentId.WREN -> 0xB08A3C
             })
         val hair = palette.lit(
             when (id) {
@@ -163,8 +163,8 @@ class ResidentView(private val id: ResidentId, palette: Palette) {
         root.components.set(
             CollisionComponent(
                 collisionShape = listOf(
-                    ShapeResource.createBox(Vector3(0.062f, 0.115f, 0.062f))
-                        .offsetByTranslation(Vector3(0f, 0.052f, 0f))),
+                    ShapeResource.createBox(Vector3(0.046f, 0.076f, 0.046f))
+                        .offsetByTranslation(Vector3(0f, 0.032f, 0f))),
                 physicsMaterial = PhysicsMaterialResource()))
         root.components.set(InteractableComponent())
         root.components.set(HoverEffectComponent())
@@ -230,7 +230,7 @@ class ResidentView(private val id: ResidentId, palette: Palette) {
                 pitch = -0.45f
                 if (who.act == Act.SCREAM) x += sin(phase * 25f) * 0.003f
             }
-            Act.DUNKED, Act.DIVED -> y = -0.040f
+            Act.DUNKED, Act.DIVED -> y = 0.008f
             Act.FIST -> x += sin(phase * 20f) * 0.004f
             else -> Unit
         }
