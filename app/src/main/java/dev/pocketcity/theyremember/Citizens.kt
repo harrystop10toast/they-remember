@@ -49,6 +49,15 @@ private enum class Kind(
         listOf("NOPE. Nope nope nope.")),
 }
 
+/** Things the hand has done that people talk about. */
+enum class Deed(val fear: Int, val awe: Int, val rumour: String) {
+    THREW_PERSON(2, 0, "the Hand THREW someone"),
+    THREW_CAR(1, 0, "the Hand threw a car"),
+    GENTLE(0, 1, "the Hand set someone down gently"),
+    RESCUE(0, 3, "the Hand plucked someone out of the wind"),
+    TYPHOON(4, 0, "the Hand stirred up a typhoon"),
+}
+
 /** The townsfolk who are not part of the story: they walk the pavements and have opinions. */
 class Citizens(private val root: Entity, private val palette: Palette, private val sfx: Sfx) {
     private class Path(val x1: Float, val z1: Float, val x2: Float, val z2: Float) {
@@ -75,7 +84,38 @@ class Citizens(private val root: Entity, private val palette: Palette, private v
         }
     }
 
-    private class Person(val kind: Kind, val name: String, val figure: Figure, val path: Path) {
+    /** Marks a townsperson, as opposed to a car, to the rest of the app. */
+    interface Townsperson : Loose
+
+    private inner class Person(val kind: Kind, val name: String, val figure: Figure, val path: Path) : Townsperson {
+        override val x get() = figure.x
+        override var y = 0f
+        override val z get() = figure.z
+        override var loose = false
+        override fun place(x: Float, y: Float, z: Float, spin: Float) {
+            this.y = y
+            figure.x = x
+            figure.z = z
+            figure.body.at(x, y, z).turned(spin, if (y > 0.01f) spin * 0.5f else 0f)
+        }
+
+        override fun landed(speed: Float) {
+            y = 0f
+            // Sit for a moment, then walk back to the route.
+            busy = 3f
+            dizzy = if (speed > 0.3f) 2f else 0.4f
+            spoke = true
+            val line = if (speed > 0.3f) listOf("Ow. OW.", "I saw stars.", "I'm suing that hand.").random(random)
+                else listOf("Oh! Thank you.", "Gentle. I like that.", "Again! No. Maybe.").random(random)
+            say(figure, "$name: $line", 2.5f, urgent = true)
+            impact(figure.x, figure.z, hard = speed > 0.3f)
+        }
+
+        var dizzy = 0f
+        /** What this one holds for or against the hand: below zero is a grudge. */
+        var feeling = 0
+        var throws = 0
+        var placard: Entity? = null
         var along = 0f
         var way = 1f
         var rest = 0f
@@ -105,6 +145,29 @@ class Citizens(private val root: Entity, private val palette: Palette, private v
     private var clock = 0f
     private var nextChat = 2f
 
+    // What the city thinks of the hand, and the things that set each other off.
+    private class Cart(val owner: Townsperson, val body: Entity) {
+        var x = 0f
+        var z = 0f
+        var washed = 0f
+    }
+
+    private val carts = mutableListOf<Cart>()
+    private var fear = 0
+    private var awe = 0
+    private var lastDeed: Deed? = null
+    private var calm = 0f
+    private val rally = mutableListOf<Person>()
+    private var protest = false
+    private var chant = 0f
+    private val hydrants = listOf(-0.62f to 0.17f, 0.62f to 0.17f)
+    private val spraying = FloatArray(2)
+
+    private val windows = List(6) { Figure(Entity(), Entity()) }
+
+    val gazette = Gazette()
+    private var arrested = false
+
     init {
         // The bat, in the rager's swinging hand.
         rager.arm.part(palette.box(0.008f, 0.008f, 0.050f), palette.lit(0xD9A55F), 0f, -0.022f, 0.027f)
@@ -124,12 +187,17 @@ class Citizens(private val root: Entity, private val palette: Palette, private v
         } + ROADS_DOWN.map { Path(it + 0.058f, -1.50f, it + 0.058f, -0.65f) }
         var next = 0
         for (kind in Kind.entries) for (name in kind.names) {
-            val path = if (next % 2 == 0) near[(next / 2) % near.size] else far[(next / 2) % far.size]
+            var path = if (next % 2 == 0) near[(next / 2) % near.size] else far[(next / 2) % far.size]
             next++
+            if (kind == Kind.VENDOR) {
+                val x = if (name == "Sal") -0.643f else 0.643f
+                path = Path(x, 0.10f, x, 0.101f)
+            }
             val person = Person(kind, name, figure(kind.shirt, kind.legs, kind.hair, if (kind == Kind.KID) 0.72f else 1f), path)
             person.along = random.nextFloat() * path.length
             person.way = if (random.nextBoolean()) 1f else -1f
             dress(person)
+            person.figure.body.handle("npc:${people.size}", 0.05f, 0.095f, 0.05f, 0.042f)
             stroll(person, 0f)
             people.add(person)
         }
@@ -155,9 +223,13 @@ class Citizens(private val root: Entity, private val palette: Palette, private v
         val dark = palette.lit(0x222428)
         when (person.kind) {
             Kind.VENDOR -> {
-                body.part(palette.box(0.050f, 0.028f, 0.026f), palette.lit(0xC7C9CC), 0f, 0.022f, 0.030f)
-                body.part(palette.rod(0.050f, 0.0015f), dark, 0f, 0.060f, 0.030f)
-                body.part(palette.cone(0.016f, 0.040f), palette.lit(0xB8452F), 0f, 0.092f, 0.030f)
+                // The cart stands on its own, so that water can carry it off.
+                val cart = root.group()
+                cart.part(palette.box(0.050f, 0.028f, 0.026f), palette.lit(0xC7C9CC), 0f, 0.022f, 0f)
+                cart.part(palette.rod(0.050f, 0.0015f), dark, 0f, 0.060f, 0f)
+                cart.part(palette.cone(0.016f, 0.040f), palette.lit(0xB8452F), 0f, 0.092f, 0f)
+                cart.scaled(SIZE, SIZE, SIZE)
+                carts.add(Cart(person, cart))
             }
             Kind.ELDER -> body.part(palette.box(0.003f, 0.036f, 0.003f), palette.lit(0x5E4632), 0.026f, 0.018f, 0.008f)
             Kind.BANKER -> body.part(palette.box(0.006f, 0.016f, 0.022f), palette.lit(0x4A3020), 0.024f, 0.022f, 0f)
@@ -208,6 +280,189 @@ class Citizens(private val root: Entity, private val palette: Palette, private v
         person.figure.put(x, z, yaw, if (moving) abs(sin(clock * speed * 220f)) * 0.004f else 0f)
     }
 
+    fun all(): List<Loose> = people
+    fun loose(index: Int): Loose? = people.getOrNull(index)
+
+    /** Each person keeps their own account of the hand, apart from what the city thinks. */
+    fun remember(thing: Loose, thrown: Boolean) {
+        val person = thing as? Person ?: return
+        if (thrown) {
+            person.feeling -= 2
+            person.throws++
+            gazette.note(Gazette.Story.THROWN, person.name)
+        } else if (person.feeling < 0) person.feeling++ else person.feeling = minOf(2, person.feeling + 1)
+    }
+
+    fun rescued(thing: Loose) {
+        val person = thing as? Person ?: return
+        person.feeling += 3
+        gazette.note(Gazette.Story.RESCUE, person.name)
+        say(person.figure, "${person.name}: You SAVED me!", 3f, urgent = true)
+    }
+
+    fun grabbed(thing: Loose) {
+        val person = thing as? Person ?: return
+        when {
+            person.feeling < 0 -> say(person.figure, "${person.name}: NOT AGAIN!", 2f, urgent = true)
+            person.feeling > 0 -> say(person.figure, "${person.name}: Up we go, friend!", 2f, urgent = true)
+        }
+    }
+
+    private val spot = Figure(Entity(), Entity())
+
+    /** A line from somewhere that has no townsperson of its own. */
+    fun sayAt(x: Float, z: Float, line: String) {
+        spot.x = x
+        spot.z = z
+        say(spot, line, 3f, urgent = false)
+    }
+
+    fun deed(deed: Deed) {
+        fear += deed.fear
+        awe += deed.awe
+        lastDeed = deed
+        if (deed == Deed.TYPHOON) gazette.note(Gazette.Story.TYPHOON)
+        if (deed == Deed.THREW_CAR) gazette.note(Gazette.Story.CAR_THROWN)
+        Log.i(TAG, "deed $deed fear=$fear awe=$awe")
+    }
+
+    fun forget() {
+        fear = 0
+        awe = 0
+        lastDeed = null
+        gazette.clear()
+        for (person in people) {
+            person.feeling = 0
+            person.throws = 0
+        }
+    }
+
+    fun shout(thing: Loose, line: String) {
+        val person = thing as? Person ?: return
+        say(person.figure, "${person.name}: $line", 3f, urgent = true)
+    }
+
+    fun tap(index: Int) {
+        val person = people.getOrNull(index) ?: return
+        val opinion = when {
+            person.throws > 1 -> "That's ${person.throws} times you've thrown me. I'm counting."
+            person.feeling < 0 -> "You. You THREW me."
+            person.feeling > 1 -> "My favourite hand!"
+            fear >= RALLY && fear >= awe -> "Stay away from me, Hand."
+            awe >= RALLY -> "Oh, great Hand! Hi!"
+            else -> person.kind.lines.random(random)
+        }
+        say(person.figure, "${person.name} (${person.kind.title}): $opinion", 3f, urgent = true)
+    }
+
+    /** A window of one of the six houses: whatever the neighbours are saying inside. */
+    fun gossip(index: Int, x: Float) {
+        val news = lastDeed?.rumour
+        val line = when {
+            news == null -> listOf("...and THEN the bin lid blew off.", "...he wears socks with sandals. I'm just saying.",
+                "...the hot dog man? Undercover. Trust me.").random(random)
+            fear > awe -> listOf("Psst... I heard $news.", "Lock the windows. They say $news.").random(random)
+            else -> listOf("Psst... apparently $news!", "My cousin swears $news. Lovely hand.").random(random)
+        }
+        val window = windows[index % windows.size]
+        window.x = x
+        window.z = -0.15f
+        say(window, "(through a window) $line", 3.5f, urgent = true)
+    }
+
+    /** Something hit the ground hard here: it may burst a hydrant, which floods the hot dogs. */
+    fun impact(x: Float, z: Float, hard: Boolean = true) {
+        if (!hard) return
+        for ((i, spot) in hydrants.withIndex()) {
+            if (spraying[i] > 0f || hypot(x - spot.first, z - spot.second) > 0.25f) continue
+            spraying[i] = 9f
+            sfx.play(Sound.SPLASH, 1f, spot.first)
+            gazette.note(Gazette.Story.FLOOD)
+            Log.i(TAG, "hydrant burst")
+            for (cart in carts) if (abs(cart.x - spot.first) < 0.2f) {
+                cart.washed = 9f
+                shout(cart.owner, "MY CART! COME BACK!")
+            }
+        }
+    }
+
+    private fun chain(dt: Float, particles: Particles) {
+        for ((i, spot) in hydrants.withIndex()) {
+            if (spraying[i] <= 0f) continue
+            spraying[i] -= dt
+            repeat(2) {
+                particles.emit(0x8FD0FF, spot.first, 0.02f, spot.second, particles.spread(0.05f), 0.32f,
+                    particles.spread(0.05f), 0.7f, 0.9f, 1.3f, 2f)
+            }
+        }
+        for (cart in carts) {
+            val owner = cart.owner as Person
+            if (cart.washed > 0f) {
+                cart.washed -= dt
+                // Down the gutter towards you, then back.
+                cart.z = minOf(cart.z + dt * 0.05f, 0.36f)
+                cart.body.at(cart.x, 0.004f + abs(sin(clock * 6f)) * 0.006f, cart.z).turned(cart.washed * 2f)
+                if (!owner.loose) owner.figure.walk(cart.x, cart.z - 0.04f, 0.04f, dt, abs(sin(clock * 18f)) * 0.004f)
+            } else {
+                cart.x = owner.path.x1
+                cart.z = owner.path.z1 + 0.035f
+                cart.body.at(cart.x, 0f, cart.z).turned(0f)
+            }
+        }
+    }
+
+    /** Enough wonder and they gather to worship; enough fright and they march. */
+    private fun rallies(dt: Float) {
+        calm += dt
+        if (calm > 30f) {
+            calm = 0f
+            if (fear > 0) fear--
+            if (awe > 0) awe--
+        }
+        val wanted = fear >= RALLY || awe >= RALLY
+        if (wanted && rally.isNotEmpty() && protest != (fear >= awe)) disband()
+        if (wanted && rally.isEmpty()) {
+            protest = fear >= awe
+            gazette.note(if (protest) Gazette.Story.PROTEST else Gazette.Story.WORSHIP)
+            rally.addAll(people.filter { !it.loose && it.kind != Kind.VENDOR && it.kind != Kind.OFFICER }.shuffled(random).take(6))
+            for (person in rally) if (protest) {
+                val sign = person.placard ?: person.figure.body.group(0.018f, 0f, 0.004f).also {
+                    it.part(palette.box(0.003f, 0.085f, 0.003f), palette.lit(0x5E4632), 0f, 0.045f, 0f)
+                    it.part(palette.box(0.042f, 0.028f, 0.003f), palette.lit(0xF2F2EE), 0f, 0.095f, 0f)
+                    it.part(palette.box(0.030f, 0.005f, 0.001f), palette.lit(0xC0302A), 0f, 0.100f, 0.0025f)
+                }
+                sign.enabled = true
+                person.placard = sign
+            }
+            chant = 0f
+        }
+        if (!wanted && rally.isNotEmpty()) disband()
+        chant -= dt
+        rally.forEachIndexed { i, person ->
+            if (person.loose || person.busy > 0f) return@forEachIndexed
+            val x = -0.20f + i * 0.08f + if (protest) 0.06f * sin(clock * 0.8f) else 0f
+            val there = person.figure.walk(x, 0.28f, 0.14f, dt, abs(sin(clock * 14f + i)) * 0.004f)
+            if (there) {
+                person.figure.put(x, 0.28f, 0f, abs(sin(clock * (if (protest) 7f else 3f) + i)) * 0.006f)
+                person.figure.arm.turned(0f, -2.8f + 0.4f * sin(clock * 5f + i))
+            }
+        }
+        if (chant <= 0f && rally.isNotEmpty()) {
+            chant = 4f
+            val leader = rally.random(random)
+            say(leader.figure, if (protest) "${leader.name}: HANDS OFF OUR CITY!" else "${leader.name}: ALL HAIL THE HAND!", 3f, urgent = true)
+        }
+    }
+
+    private fun disband() {
+        for (person in rally) {
+            person.placard?.enabled = false
+            person.figure.arm.turned(0f, 0f)
+            person.busy = 3f
+        }
+        rally.clear()
+    }
+
     /** Two cars have met. [wx], [wz] is the reckless one, [hx], [hz] the one it hit. */
     fun crash(wx: Float, wz: Float, hx: Float, hz: Float) {
         // Everyone stands on the side of the road next to the square, where they can be seen.
@@ -217,6 +472,9 @@ class Citizens(private val root: Entity, private val palette: Palette, private v
         rageName = listOf("Brock", "Tina", "Marco", "Deb").random(random)
         targetX = hx + side * 0.040f
         targetZ = hz
+        impact(wx, wz)
+        arrested = false
+        gazette.note(Gazette.Story.CRASH)
         rager.body.enabled = true
         other.body.enabled = true
         rager.put(wx + side * 0.045f, wz, side * 1.5708f)
@@ -228,7 +486,7 @@ class Citizens(private val root: Entity, private val palette: Palette, private v
             val far = hypot(person.figure.x - hx, person.figure.z - hz)
             val how = person.kind.onCrash
             val reach = if (how == OnCrash.POLICE) 1.6f else 0.55f
-            if (far > reach || how == OnCrash.CARRY_ON) continue
+            if (far > reach || how == OnCrash.CARRY_ON || person.loose || person in rally) continue
             person.busy = RAGE_SECONDS
             person.spoke = false
             val spread = random.nextFloat() * 0.12f - 0.06f
@@ -245,10 +503,14 @@ class Citizens(private val root: Entity, private val palette: Palette, private v
         }
     }
 
-    fun update(dt: Float) {
+    fun update(dt: Float, particles: Particles) {
         clock += dt
+        rallies(dt)
+        chain(dt, particles)
         for (person in people) {
-            if (person.busy > 0f) react(person, dt)
+            if (person.loose || person in rally && person.busy <= 0f || carts.any { it.owner === person && it.washed > 0f }) Unit
+            else if (person.dizzy > 0f) person.dizzy -= dt
+            else if (person.busy > 0f) react(person, dt)
             else stroll(person, dt)
             person.dog?.at(person.figure.x + 0.025f, 0f, person.figure.z + 0.015f)
         }
@@ -282,7 +544,11 @@ class Citizens(private val root: Entity, private val palette: Palette, private v
             val police = person.kind == Kind.OFFICER
             say(person.figure, "${person.name}: ${person.kind.crashLines.random(random)}", 3f, urgent = police)
             // A police officer on the spot ends the argument.
-            if (police && rage > 4f) rage = 4f
+            if (police && rage > 4f) {
+                rage = 4f
+                arrested = true
+                gazette.note(Gazette.Story.ARREST, rageName)
+            }
         }
     }
 
@@ -306,6 +572,7 @@ class Citizens(private val root: Entity, private val palette: Palette, private v
             if (rage + dt > 4f) say(rager, "$rageName: ...It was already scratched.", 3f, urgent = true)
         }
         if (rage <= 0f) {
+            if (!arrested) gazette.note(Gazette.Story.RAGE_UNCAUGHT, rageName)
             rager.body.enabled = false
             other.body.enabled = false
         }
@@ -316,9 +583,11 @@ class Citizens(private val root: Entity, private val palette: Palette, private v
         if (nextChat > 0f) return
         nextChat = 3f + random.nextFloat() * 2f
         // Only those close enough to be read.
-        val person = people.filter { it.busy <= 0f && abs(it.figure.x) < 0.9f && it.figure.z > -0.30f }
+        val person = people.filter { it.busy <= 0f && !it.loose && abs(it.figure.x) < 0.9f && it.figure.z > -0.30f }
             .randomOrNull(random) ?: return
-        say(person.figure, "${person.name} (${person.kind.title}): ${person.kind.lines.random(random)}", 3f, urgent = false)
+        val line = lastDeed?.takeIf { random.nextBoolean() }?.let { "Did you hear? ${it.rumour.replaceFirstChar(Char::uppercase)}!" }
+            ?: person.kind.lines.random(random)
+        say(person.figure, "${person.name} (${person.kind.title}): $line", 3f, urgent = false)
     }
 
     private fun say(who: Figure, line: String, seconds: Float, urgent: Boolean) {
@@ -336,6 +605,7 @@ class Citizens(private val root: Entity, private val palette: Palette, private v
 
     companion object {
         const val SLOTS = 3
+        private const val RALLY = 6
         private const val SIZE = 0.68f
         private const val RAGE_SECONDS = 11f
     }

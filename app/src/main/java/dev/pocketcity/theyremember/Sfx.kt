@@ -9,7 +9,7 @@ import kotlin.math.exp
 import kotlin.math.sin
 import kotlin.random.Random
 
-enum class Sound { POP, LIFT, SPLASH, SCREAM, SLAM, CHIME, CHOMP, SPARKLE, RAIN, BOING, DING, HOP, RUSTLE, CRICKETS, HONK, CRASH }
+enum class Sound { POP, LIFT, SPLASH, SCREAM, SLAM, CHIME, CHOMP, SPARKLE, RAIN, BOING, DING, HOP, RUSTLE, CRICKETS, HONK, CRASH, WHOOSH }
 
 private const val RATE = 22_050
 
@@ -43,6 +43,7 @@ class Sfx {
             val chirp = if (t % 0.8 < 0.18 && sin(2 * PI * 28 * t) > 0) 1.0 else 0.0
             wave(4300.0) * chirp * 0.08
         },
+        Sound.WHOOSH to make(1.3, loop = true) { t -> hiss() * (0.16 + 0.10 * sin(2 * PI * t / 1.3)) + wave(90.0) * 0.08 },
         Sound.RAIN to make(1.0, loop = true) { _ -> hiss() * 0.12 },
     )
 
@@ -53,9 +54,12 @@ class Sfx {
 
     private fun hiss() = noise.nextDouble() * 2 - 1
 
-    fun play(sound: Sound, volume: Float = 1f) {
+    /** [x] is where it happens, so that a crash on the left is heard on the left. */
+    @Suppress("DEPRECATION")
+    fun play(sound: Sound, volume: Float = 1f, x: Float? = null) {
         val track = tracks.getValue(sound)
-        track.setVolume(volume)
+        val pan = ((x ?: 0f) / 0.9f).coerceIn(-1f, 1f)
+        track.setStereoVolume(volume * minOf(1f, 1f - pan * 0.9f), volume * minOf(1f, 1f + pan * 0.9f))
         track.stop()
         track.reloadStaticData()
         track.play()

@@ -110,6 +110,14 @@ fun PaperPanel(page: Newspaper.Page, onClose: () -> Unit) {
         Text("Day ${page.day}", color = INK, fontSize = 24.sp)
         Box(Modifier.padding(vertical = 12.dp).width(656.dp).height(4.dp).background(INK))
         Text(page.lead, color = INK, fontSize = 40.sp, fontWeight = FontWeight.Bold, textAlign = TextAlign.Center)
+        page.city?.let { city ->
+            // In an extra edition the biggest story is already the headline.
+            val items = if (city.lead == page.lead) city.others else listOf(city.lead) + city.others
+            Box(Modifier.padding(vertical = 10.dp).width(656.dp).height(2.dp).background(INK))
+            Text("AROUND THE CITY", color = INK, fontSize = 24.sp, fontWeight = FontWeight.Bold)
+            items.forEach { Text(it, color = INK, fontSize = 24.sp, textAlign = TextAlign.Center) }
+            Text(city.quote, color = INK, fontSize = 22.sp, textAlign = TextAlign.Center)
+        }
         page.second?.let {
             Box(Modifier.padding(vertical = 12.dp).width(300.dp).height(2.dp).background(INK))
             Text(it, color = INK, fontSize = 30.sp, textAlign = TextAlign.Center)
