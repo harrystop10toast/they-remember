@@ -1,6 +1,7 @@
 package dev.pocketcity.theyremember
 
 import android.util.Log
+import androidx.compose.runtime.mutableStateOf
 import com.pico.spatial.core.ecs.CollisionComponent
 import com.pico.spatial.core.ecs.Entity
 import com.pico.spatial.core.ecs.HoverEffectComponent
@@ -56,7 +57,12 @@ class God(
         var spin = 0f
         var angle = 0f
         var perched = 0f
+        /** How many knocks away from whatever started it. */
+        var gen = 0
     }
+
+    val chain = Chain(citizens.gazette, sfx)
+    private val pending = mutableListOf<Flight>()
 
     private val random = Random(61)
     /** Called every frame a typhoon is blowing, with where it is. */
@@ -101,6 +107,37 @@ class God(
         others(name)?.let { return it }
         val index = name.substringAfter(':').toIntOrNull() ?: return null
         return if (name.startsWith("npc:")) citizens.loose(index) else traffic.loose(index)
+    }
+
+    fun holds(thing: Loose) = held?.thing === thing
+
+    /** Sends one thing flying. */
+    fun launch(thing: Loose, vx: Float, vy: Float, vz: Float, gen: Int = 0) {
+        thing.loose = true
+        pending.add(Flight(thing).also {
+            it.y = maxOf(it.y, 0.01f)
+            it.vx = vx
+            it.vy = vy
+            it.vz = vz
+            it.gen = gen
+        })
+    }
+
+    /** Everything within [radius] of the spot is thrown outwards, and may knock on into more. */
+    fun blast(x: Float, z: Float, radius: Float, power: Float, gen: Int = 0) {
+        if (gen > 4) return
+        for (thing in citizens.all() + traffic.all()) {
+            if (flying.size + pending.size >= 18) return
+            if (thing.loose || hypot(thing.x - x, thing.z - z) > radius) continue
+            val away = atan2(thing.z - z, thing.x - x) + (random.nextFloat() - 0.5f)
+            val push = power * (0.6f + random.nextFloat() * 0.4f)
+            launch(thing, cos(away) * push * 0.6f, 0.3f + power * 0.6f, sin(away) * push * 0.3f, gen + 1)
+            chain.link()
+        }
+    }
+
+    fun summonStorm() {
+        if (storm <= 0f) begin(random.nextFloat() * 0.8f - 0.4f)
     }
 
     fun pick(name: String) {
@@ -211,6 +248,9 @@ class God(
         if (storm > 0f) blow(dt)
         val each = flying.iterator()
         while (each.hasNext()) if (fly(each.next(), dt)) each.remove()
+        flying.addAll(pending)
+        pending.clear()
+        chain.update(dt)
     }
 
     private fun blow(dt: Float) {
@@ -300,6 +340,8 @@ class God(
                 return false
             }
         }
+        // Fast and low: bowl over whatever is in the way.
+        if (it.gen < 4 && it.y < 0.09f && hypot(it.vx, it.vy) > 0.45f) blast(it.x, it.z, 0.075f, 0.6f, it.gen)
         if (it.y <= 0f) {
             val speed = hypot(it.vx, it.vy)
             if (speed > 0.9f) {
@@ -309,6 +351,8 @@ class God(
                 it.vz *= 0.5f
                 particles.burst(0xCFC6B4, it.x, 0.01f, it.z, 10, 0.08f, 0.1f)
                 sfx.play(Sound.SLAM, 0.6f, it.x)
+                citizens.impact(it.x, it.z)
+                blast(it.x, it.z, 0.11f, 0.65f, it.gen)
             } else {
                 it.thing.place(it.x, 0f, it.z, 0f)
                 it.thing.loose = false
@@ -324,5 +368,30 @@ class God(
 
     private companion object {
         const val STORM_SECONDS = 20f
+    }
+}
+
+/** Counts knock-on effects that follow close on one another. */
+class Chain(private val gazette: Gazette, private val sfx: Sfx) {
+    /** Shown in big letters while a chain is running. */
+    val banner = mutableStateOf<String?>(null)
+    private var count = 0
+    private var left = 0f
+
+    fun link() {
+        count++
+        left = 3f
+        if (count >= 3) banner.value = "CHAIN REACTION x$count"
+        if (count % 5 == 0) sfx.play(Sound.SPARKLE, 0.7f)
+    }
+
+    fun update(dt: Float) {
+        if (left <= 0f) return
+        left -= dt
+        if (left > 0f) return
+        if (count >= 5) gazette.note(Gazette.Story.CHAIN, "$count")
+        if (count >= 3) Log.i(TAG, "chain $count")
+        count = 0
+        banner.value = null
     }
 }

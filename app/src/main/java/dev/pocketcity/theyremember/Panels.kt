@@ -139,3 +139,36 @@ fun OrdersBoard(orders: List<Orders.Order>, stamps: Int, alert: String?, folded:
         }
     }
 }
+
+/** The menu of things to call down on the city. */
+@Composable
+fun SummonMenu(note: String, open: Boolean, onToggle: () -> Unit, onSummon: (Summon) -> Unit) {
+    Column(
+        Modifier.clip(RoundedCornerShape(28.dp)).background(CREAM).padding(20.dp).width(440.dp),
+        horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(10.dp),
+    ) {
+        Text(if (open) "Summon  (hide)" else "Summon  (show)", Modifier.clickable(onClick = onToggle),
+            color = INK, fontSize = 30.sp, fontWeight = FontWeight.Bold)
+        if (!open) return@Column
+        Summon.entries.chunked(3).forEach { row ->
+            Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+                row.forEach {
+                    Box(
+                        Modifier.width(136.dp).height(64.dp).clip(RoundedCornerShape(18.dp)).background(INK)
+                            .clickable { onSummon(it) },
+                        contentAlignment = Alignment.Center,
+                    ) { Text(it.label, color = CREAM, fontSize = 20.sp, textAlign = TextAlign.Center) }
+                }
+            }
+        }
+        Text(note, color = INK, fontSize = 22.sp, textAlign = TextAlign.Center)
+    }
+}
+
+@Composable
+fun ChainBanner(text: String?) {
+    if (text == null) return
+    Box(Modifier.clip(RoundedCornerShape(28.dp)).background(Color(0xFFB3261E)).padding(horizontal = 28.dp, vertical = 12.dp)) {
+        Text(text, color = Color.White, fontSize = 44.sp, fontWeight = FontWeight.Bold)
+    }
+}

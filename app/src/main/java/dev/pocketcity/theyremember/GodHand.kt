@@ -80,7 +80,7 @@ class GodHand {
 
     private fun tap() {
         resident()?.let { return add(GodAction.Tap(it)) }
-        if (cityThing || target.startsWith("gossip:") || target.startsWith("post:") || target.startsWith("rager:")) touches.add(Touch.Tap(target))
+        if (cityThing || target.startsWith("gossip:") || target.startsWith("post:") || target.startsWith("rager:") || target.startsWith("ufo:")) touches.add(Touch.Tap(target))
         if (target == "paper") add(GodAction.TapPaper)
         if (target == "cloud") add(GodAction.TapCloud)
         if (target == "sun") add(GodAction.SunGrab)

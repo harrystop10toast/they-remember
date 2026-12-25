@@ -36,6 +36,7 @@ class Orders(context: Context, private val sfx: Sfx) {
     private val mischief = listOf(
         Kind(Story.ROOF, 1, "Land someone on a roof"),
         Kind(Story.CAR_THROWN, 2, "Send 2 cars flying"),
+        Kind(Story.CHAIN, 1, "Set off a chain reaction of 5"),
         Kind(Story.TYPHOON, 1, "Circle the cloud: summon a typhoon"),
         Kind(Story.RESCUE, 1, "Pull someone out of a typhoon"),
         Kind(Story.PROTEST, 1, "Start a protest"))

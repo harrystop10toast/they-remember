@@ -4,6 +4,7 @@ import android.util.Log
 import androidx.compose.runtime.mutableStateMapOf
 import com.pico.spatial.core.ecs.Entity
 import kotlin.math.abs
+import kotlin.math.cos
 import kotlin.math.atan2
 import kotlin.math.hypot
 import kotlin.math.sin
@@ -124,6 +125,7 @@ class Citizens(private val root: Entity, private val palette: Palette, private v
         var goalX = 0f
         var goalZ = 0f
         var spoke = false
+        var lureLines: List<String>? = null
         var dog: Entity? = null
     }
 
@@ -375,6 +377,23 @@ class Citizens(private val root: Entity, private val palette: Palette, private v
         say(window, "(through a window) $line", 3.5f, urgent = true)
     }
 
+    /** Everyone near enough drops what they are doing and crowds round. */
+    fun lure(x: Float, z: Float, seconds: Float, lines: List<String>) {
+        for (person in people) {
+            if (person.loose || person in rally || hypot(person.figure.x - x, person.figure.z - z) > 0.8f) continue
+            val a = random.nextFloat() * 6.28f
+            person.busy = seconds + 3f
+            person.spoke = false
+            person.lureLines = lines
+            person.dizzy = 0f
+            person.goalX = x + cos(a) * 0.14f
+            person.goalZ = z + sin(a) * 0.10f
+        }
+    }
+
+    /** A hydrant has just gone up here. */
+    var onHydrant: (Float, Float) -> Unit = { _, _ -> }
+
     /** Something hit the ground hard here: it may burst a hydrant, which floods the hot dogs. */
     fun impact(x: Float, z: Float, hard: Boolean = true) {
         if (!hard) return
@@ -384,6 +403,7 @@ class Citizens(private val root: Entity, private val palette: Palette, private v
             sfx.play(Sound.SPLASH, 1f, spot.first)
             gazette.note(Gazette.Story.FLOOD)
             Log.i(TAG, "hydrant burst")
+            onHydrant(spot.first, spot.second)
             for (cart in carts) if (abs(cart.x - spot.first) < 0.2f) {
                 cart.washed = 9f
                 shout(cart.owner, "MY CART! COME BACK!")
@@ -503,6 +523,7 @@ class Citizens(private val root: Entity, private val palette: Palette, private v
             if (far > reach || how == OnCrash.CARRY_ON || person.loose || person in rally) continue
             person.busy = RAGE_SECONDS
             person.spoke = false
+            person.lureLines = null
             val spread = random.nextFloat() * 0.12f - 0.06f
             // Onlookers keep to the far side and behind, so that the fight is not hidden.
             person.goalX = hx + when (how) {
@@ -556,7 +577,7 @@ class Citizens(private val root: Entity, private val palette: Palette, private v
         if (person.figure.walk(person.goalX, person.goalZ, speed, dt, bob) && !person.spoke) {
             person.spoke = true
             val police = person.kind == Kind.OFFICER
-            say(person.figure, "${person.name}: ${person.kind.crashLines.random(random)}", 3f, urgent = police)
+            say(person.figure, "${person.name}: ${(person.lureLines ?: person.kind.crashLines).random(random)}", 3f, urgent = police)
             // A police officer on the spot ends the argument.
             if (police && rage > 4f) {
                 rage = 4f

@@ -233,6 +233,13 @@ class Emergencies(
         wait = minOf(wait, 15f)
     }
 
+    /** Called up from the menu; only one trouble at a time. */
+    fun call(fire: Boolean) {
+        if (burning != null || runaway) return
+        if (fire) startFire() else startBus()
+        wait = 40f
+    }
+
     fun reset() {
         burning?.let { it.taken = false }
         burning = null
