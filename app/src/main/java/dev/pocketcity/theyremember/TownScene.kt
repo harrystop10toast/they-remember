@@ -89,6 +89,8 @@ class TownScene(private val sfx: Sfx) {
     private val roofsUp = HashMap<Building, Float>()
     val builders = Builders(root, palette, particles, sfx, citizens)
     val emergencies = Emergencies(root, palette, particles, sfx, citizens, builders)
+    val summons = Summons(root, palette, particles, sfx, citizens, traffic, god, builders, emergencies)
+    val chain get() = god.chain
 
     fun touch(touch: Touch) {
         when (touch) {
@@ -98,6 +100,7 @@ class TownScene(private val sfx: Sfx) {
                     touch.name.startsWith("npc:") -> citizens.tap(index)
                     touch.name.startsWith("car:") -> sfx.play(Sound.HONK, 0.6f)
                     touch.name.startsWith("post:") -> onPost()
+                    touch.name.startsWith("ufo:") -> summons.shootDown()
                     touch.name.startsWith("rager:") -> citizens.calmRager()
                     touch.name.startsWith("truck:") || touch.name.startsWith("bus:") -> sfx.play(Sound.HONK, 0.6f)
                     else -> citizens.gossip(index, Building.entries[index].x)
@@ -171,6 +174,7 @@ class TownScene(private val sfx: Sfx) {
         traffic.onImpact = citizens::impact
         god.onStorm = builders::storm
         god.others = emergencies::loose
+        citizens.onHydrant = { x, z -> god.blast(x, z, 0.14f, 0.8f, 1) }
         builders.add(art.city.blocks.map { block ->
             Builders.Site(block.x, block.z, block.height) { whole ->
                 block.parts.forEach { it.cut(if (whole >= 1f) 10f else block.height * whole) }
@@ -376,6 +380,7 @@ class TownScene(private val sfx: Sfx) {
         god.update(dt)
         builders.update(dt)
         emergencies.update(dt, world.raining)
+        summons.update(dt)
         particles.update(dt)
         residents.forEach { (id, view) -> view.draw(world[id], world, dt, random, comedy.mark(id)) }
         ghost.enabled = cakeGhost != null

@@ -65,6 +65,7 @@ fun TownVolume() {
     val newspaper = remember { Newspaper(context) }
     val orders = remember { Orders(context, sfx).also { board -> scene.citizens.gazette.onNote = board::on } }
     val folded = remember { mutableStateOf(false) }
+    val menuOpen = remember { mutableStateOf(true) }
     var sim by remember {
         mutableStateOf(Simulation(Random(System.nanoTime())).also { town -> store.load()?.let(town::restore) })
     }
@@ -201,6 +202,14 @@ fun TownVolume() {
                 panel.at(-0.58f * rootScale, groundY + 0.50f * rootScale, cityZ + 0.20f * rootScale)
                 content.addEntity(panel)
             }
+            attachments.entity("summon")?.let { panel ->
+                panel.at(0.68f * rootScale, groundY + 0.66f * rootScale, cityZ + 0.20f * rootScale)
+                content.addEntity(panel)
+            }
+            attachments.entity("chain")?.let { panel ->
+                panel.at(0f, groundY + 0.42f * rootScale, cityZ + 0.30f * rootScale)
+                content.addEntity(panel)
+            }
             scene.root.addChild(paper.root)
             attachments.entity("paper")?.let { panel ->
                 panel.enabled = false
@@ -242,6 +251,7 @@ fun TownVolume() {
                         scene.citizens.forget()
                         scene.builders.reset()
                         scene.emergencies.reset()
+                        scene.summons.reset()
                         orders.reset()
                         paper.reset()
                         page.value = null
@@ -254,6 +264,12 @@ fun TownVolume() {
                 OrdersBoard(orders.list, orders.stamps.value, scene.emergencies.alert.value, folded.value) {
                     folded.value = !folded.value
                 }
+            }
+            AttachmentPanel(id = "summon") {
+                SummonMenu(scene.summons.note.value, menuOpen.value, { menuOpen.value = !menuOpen.value }, scene.summons::summon)
+            }
+            AttachmentPanel(id = "chain") {
+                ChainBanner(scene.chain.banner.value)
             }
             AttachmentPanel(id = "paper") {
                 page.value?.let { PaperPanel(it) { queued.add(GodAction.TapPaper) } }
