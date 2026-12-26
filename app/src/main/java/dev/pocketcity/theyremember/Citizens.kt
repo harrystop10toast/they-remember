@@ -126,6 +126,7 @@ class Citizens(private val root: Entity, private val palette: Palette, private v
         var goalZ = 0f
         var spoke = false
         var lureLines: List<String>? = null
+        var wave = false
         var dog: Entity? = null
     }
 
@@ -378,13 +379,14 @@ class Citizens(private val root: Entity, private val palette: Palette, private v
     }
 
     /** Everyone near enough drops what they are doing and crowds round. */
-    fun lure(x: Float, z: Float, seconds: Float, lines: List<String>) {
+    fun lure(x: Float, z: Float, seconds: Float, lines: List<String>, wave: Boolean = false) {
         for (person in people) {
             if (person.loose || person in rally || hypot(person.figure.x - x, person.figure.z - z) > 0.8f) continue
             val a = random.nextFloat() * 6.28f
             person.busy = seconds + 3f
             person.spoke = false
             person.lureLines = lines
+            person.wave = wave
             person.dizzy = 0f
             person.goalX = x + cos(a) * 0.14f
             person.goalZ = z + sin(a) * 0.10f
@@ -524,6 +526,7 @@ class Citizens(private val root: Entity, private val palette: Palette, private v
             person.busy = RAGE_SECONDS
             person.spoke = false
             person.lureLines = null
+            person.wave = false
             val spread = random.nextFloat() * 0.12f - 0.06f
             // Onlookers keep to the far side and behind, so that the fight is not hidden.
             person.goalX = hx + when (how) {
@@ -567,6 +570,10 @@ class Citizens(private val root: Entity, private val palette: Palette, private v
         person.busy -= dt
         // The last stretch is the walk back to where they were.
         if (person.busy < 3f) {
+            if (person.wave) {
+                person.wave = false
+                person.figure.arm.turned(0f, 0f)
+            }
             val t = person.along / person.path.length
             val home = person.path
             person.figure.walk(home.x1 + (home.x2 - home.x1) * t, home.z1 + (home.z2 - home.z1) * t, 0.25f, dt, 0f)
@@ -574,7 +581,9 @@ class Citizens(private val root: Entity, private val palette: Palette, private v
         }
         val speed = when (person.kind.onCrash) { OnCrash.FLEE -> 0.22f; OnCrash.POLICE -> 0.07f; else -> 0.12f }
         val bob = abs(sin(clock * 20f)) * 0.004f
-        if (person.figure.walk(person.goalX, person.goalZ, speed, dt, bob) && !person.spoke) {
+        val there = person.figure.walk(person.goalX, person.goalZ, speed, dt, bob)
+        if (there && person.wave) person.figure.arm.turned(0f, -2.7f + 0.4f * sin(clock * 6f))
+        if (there && !person.spoke) {
             person.spoke = true
             val police = person.kind == Kind.OFFICER
             say(person.figure, "${person.name}: ${(person.lureLines ?: person.kind.crashLines).random(random)}", 3f, urgent = police)

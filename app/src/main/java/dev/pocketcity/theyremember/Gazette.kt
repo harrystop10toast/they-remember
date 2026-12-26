@@ -10,6 +10,7 @@ class Gazette {
         ROOF(3), THROWN(3), FLOOD(2), CAR_THROWN(2), CRASH(1), REPAIRED(1),
         FIRE_LOST(8), BUS_CRASH(8), FIRE_OUT(7), BUS_STOPPED(7), STOPPED_RAGE(6),
         ALIENS(9), METEOR(9), QUAKE(8), CHAIN(7), DONUT(6), DUCK(6), COWS(6),
+        TOPPLED(9), MONUMENT(5),
         // Counted for the day's orders, but not news.
         GENTLE(0), GOSSIP(0),
     }
@@ -86,6 +87,13 @@ class Gazette {
             Story.DONUT -> "GIANT DONUT LANDS; DIETS CANCELLED"
             Story.DUCK -> "ENORMOUS DUCK BOUNCES THROUGH TOWN"
             Story.COWS -> "COWS FALL. COWS FINE. CITY CONFUSED"
+            Story.TOPPLED -> "HAND TOPPLES ITS OWN STATUE"
+            Story.MONUMENT -> when (note.names.lastOrNull()) {
+                "HERO" -> "CITY UNVEILS GOLDEN HAND, BRINGS FLOWERS"
+                "MENACE" -> "CITY UNVEILS HIDEOUS HAND, BRINGS TOMATOES"
+                "BOTH" -> "NEW STATUE SPLITS CITY DOWN THE MIDDLE"
+                else -> "STATUE OF HAND UNVEILED. WHOSE HAND, ASK YOUNG"
+            }
             Story.GENTLE, Story.GOSSIP -> ""
             Story.REPAIRED -> "Builders restore $n roof${if (n == 1) "" else "s"}, send invoice"
         }
@@ -109,6 +117,8 @@ class Gazette {
         Story.DONUT -> "\"I regret nothing.\" Kit, jogger"
         Story.DUCK -> "\"It squeaked at me.\" Tilly, nervous"
         Story.COWS -> "\"Moo.\" A cow"
+        Story.TOPPLED -> "\"I carved that nose myself.\" Edith, retired"
+        Story.MONUMENT -> "\"I did the left foot.\" Pip, kid"
         Story.GENTLE, Story.GOSSIP -> ""
         Story.REPAIRED -> "\"We charge double for god damage.\" A builder"
     }

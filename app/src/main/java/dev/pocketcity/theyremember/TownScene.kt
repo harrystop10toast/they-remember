@@ -1,5 +1,6 @@
 package dev.pocketcity.theyremember
 
+import android.content.Context
 import android.util.Log
 import com.pico.spatial.core.ecs.CollisionComponent
 import com.pico.spatial.core.ecs.DirectionalLightComponent
@@ -27,7 +28,7 @@ import kotlin.math.sin
 import kotlin.random.Random
 
 /** Draws the world of section 5. It reads the simulation's state and never changes it. */
-class TownScene(private val sfx: Sfx) {
+class TownScene(context: Context, private val sfx: Sfx) {
     val root = Entity()
     private val palette = Palette()
     private val random = Random(1)
@@ -91,6 +92,7 @@ class TownScene(private val sfx: Sfx) {
     val emergencies = Emergencies(root, palette, particles, sfx, citizens, builders)
     val summons = Summons(root, palette, particles, sfx, citizens, traffic, god, builders, emergencies)
     val chain get() = god.chain
+    val monument = Monument(context, root, palette, particles, sfx, citizens)
 
     fun touch(touch: Touch) {
         when (touch) {
@@ -100,6 +102,7 @@ class TownScene(private val sfx: Sfx) {
                     touch.name.startsWith("npc:") -> citizens.tap(index)
                     touch.name.startsWith("car:") -> sfx.play(Sound.HONK, 0.6f)
                     touch.name.startsWith("post:") -> onPost()
+                    touch.name.startsWith("monument:") -> monument.tap()
                     touch.name.startsWith("ufo:") -> summons.shootDown()
                     touch.name.startsWith("rager:") -> citizens.calmRager()
                     touch.name.startsWith("truck:") || touch.name.startsWith("bus:") -> sfx.play(Sound.HONK, 0.6f)
@@ -381,6 +384,7 @@ class TownScene(private val sfx: Sfx) {
         builders.update(dt)
         emergencies.update(dt, world.raining)
         summons.update(dt)
+        monument.update(dt)
         particles.update(dt)
         residents.forEach { (id, view) -> view.draw(world[id], world, dt, random, comedy.mark(id)) }
         ghost.enabled = cakeGhost != null

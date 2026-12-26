@@ -59,11 +59,13 @@ fun TownVolume() {
     val cityZ = -(CITY_FRONT + CITY_BACK) / 2 * rootScale
 
     val sfx = remember { Sfx() }
-    val scene = remember { TownScene(sfx) }
+    val scene = remember { TownScene(context, sfx) }
     val bubbles = remember { Bubbles(context).also { scene.onSlam = it::hush } }
     val store = remember { SaveStore(context) }
     val newspaper = remember { Newspaper(context) }
-    val orders = remember { Orders(context, sfx).also { board -> scene.citizens.gazette.onNote = board::on } }
+    val orders = remember { Orders(context, sfx).also { board ->
+        scene.citizens.gazette.onNote = { board.on(it); scene.monument.on(it) }
+    } }
     val folded = remember { mutableStateOf(false) }
     val menuOpen = remember { mutableStateOf(true) }
     var sim by remember {
@@ -155,6 +157,7 @@ fun TownVolume() {
                     if (loggedDay != 0) {
                         scene.citizens.gazette.newDay()
                         orders.newDay()
+                        scene.monument.night()
                         scene.emergencies.expect(orders.wantsFire)
                     }
                     loggedDay = sim.world.day
@@ -217,6 +220,10 @@ fun TownVolume() {
                 paper.panel = panel
             }
             scene.addTouchables(paper.root)
+            attachments.entity("plaque")?.let { panel ->
+                scene.root.addChild(panel)
+                scene.monument.panel = panel
+            }
             for (i in 0..2) {
                 attachments.entity("card:$i")?.let { panel ->
                     panel.enabled = false
@@ -253,6 +260,7 @@ fun TownVolume() {
                         scene.emergencies.reset()
                         scene.summons.reset()
                         orders.reset()
+                        scene.monument.reset()
                         paper.reset()
                         page.value = null
                         sim = Simulation(Random(System.nanoTime()))
@@ -274,6 +282,7 @@ fun TownVolume() {
             AttachmentPanel(id = "paper") {
                 page.value?.let { PaperPanel(it) { queued.add(GodAction.TapPaper) } }
             }
+            AttachmentPanel(id = "plaque") { Card(scene.monument.plaque.value, 24) }
             for (i in 0..2) {
                 AttachmentPanel(id = "card:$i") { scene.comedy.cards[i]?.let { Card(it, 72) } }
             }
