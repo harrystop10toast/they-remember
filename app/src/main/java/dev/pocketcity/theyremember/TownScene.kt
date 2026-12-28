@@ -387,6 +387,7 @@ class TownScene(context: Context, private val sfx: Sfx) {
         monument.update(dt)
         particles.update(dt)
         residents.forEach { (id, view) -> view.draw(world[id], world, dt, random, comedy.mark(id)) }
+        drawShadows(world)
         ghost.enabled = cakeGhost != null
         cakeGhost?.let { (x, y) -> ghost.at(x, y, Rules.HOLD_Z) }
         drawSky(world)
@@ -406,6 +407,7 @@ class TownScene(context: Context, private val sfx: Sfx) {
         val dusk = night || world.hour >= 18f
         art.lampsOn.enabled = dusk
         art.lampsOff.enabled = !dusk
+        art.laterLights.forEachIndexed { i, wave -> wave.enabled = night || world.hour >= 19f + i }
         standCake.enabled = world.cakeOnStand && cakeGhost == null
         val lying = world.cake
         cake.enabled = lying != null
@@ -436,6 +438,25 @@ class TownScene(context: Context, private val sfx: Sfx) {
         }
     }
 
+    private val shade = palette.veil(0x000000, 0.30f)
+    private val shadows = mutableListOf<Entity>()
+
+    /** A soft patch under everyone and everything that moves; it shrinks as they leave the ground. */
+    private fun drawShadows(world: World) {
+        var used = 0
+        fun under(x: Float, y: Float, z: Float, w: Float, d: Float) {
+            if (used == shadows.size) shadows.add(root.part(palette.rod(0.0006f, 0.5f), shade))
+            val shadow = shadows[used++]
+            val size = (1f - y * 2.5f).coerceIn(0.35f, 1f)
+            shadow.enabled = true
+            shadow.at(x, 0.0048f, z).scaled(w * size, 1f, d * size)
+        }
+        for (person in citizens.all()) under(person.x, person.y, person.z, 0.034f, 0.028f)
+        for (car in traffic.all()) under(car.x, car.y, car.z, 0.110f, 0.052f)
+        for (who in world.residents.values) if (!who.inside) under(who.body.x, who.body.y, who.body.z, 0.046f, 0.038f)
+        for (i in used until shadows.size) shadows[i].enabled = false
+    }
+
     private fun drawSky(world: World) {
         val night = Clock.isNight(world.t)
         val hour = world.hour
@@ -450,7 +471,7 @@ class TownScene(context: Context, private val sfx: Sfx) {
         val morning = ((9f - hour) / 3f).coerceIn(0f, 1f)
         val warm = maxOf(evening, morning)
         light.color = if (night) Color4(0.45f, 0.55f, 1f, 1f) else Color4(1f, 0.97f - 0.35f * warm, 0.92f - 0.6f * warm, 1f)
-        light.intensity = if (night) 250f else 2200f - 900f * warm
+        light.intensity = if (night) 110f else 2200f - 900f * warm
         // Light shines along -Z: tip it down, swinging with the sun.
         val swing = if (night) 0.6f else -x * 1.2f
         sunLight.components[TransformComponent::class.java]?.setQuaternion(

@@ -15,6 +15,8 @@ class Art(private val root: Entity, private val palette: Palette) {
     val houses = HashMap<Building, House>()
     /** Lamp posts: the glowing bulbs and the unlit ones. */
     val lampsOn = root.group()
+    /** City windows that come on later in the evening. */
+    val laterLights = listOf(root.group(), root.group())
     val lampsOff = root.group()
     lateinit var city: City
         private set
@@ -31,7 +33,8 @@ class Art(private val root: Entity, private val palette: Palette) {
         fountain()
         garden()
         musicSpot()
-        city = City(root, palette, lampsOn)
+        base()
+        city = City(root, palette, listOf(lampsOn) + laterLights)
     }
 
     private fun ground() {
@@ -52,6 +55,40 @@ class Art(private val root: Entity, private val palette: Palette) {
         }
         for (path in listOf(-0.48f, -0.24f, 0f, 0.24f, 0.48f)) {
             root.part(palette.box(0.05f, 0.003f, 0.035f), palette.lit(0x8C857A), path, 0.0022f, -0.145f)
+        }
+    }
+
+    /** The model-maker's base: bands of earth, a wooden frame and a brass nameplate. */
+    private fun base() {
+        val depth = CITY_FRONT - CITY_BACK
+        val mid = CITY_BACK + depth / 2
+        fun slab(colour: Int, grow: Float, h: Float, y: Float) =
+            root.part(palette.box(CITY_HALF * 2 + grow, h, depth + grow), palette.lit(colour), 0f, y, mid)
+        slab(0x6B4A32, 0f, 0.022f, -0.062f) // clay
+        slab(0x77726B, 0f, 0.018f, -0.082f) // rock
+        slab(0x7A4E2D, 0.07f, 0.030f, -0.106f) // wood
+        slab(0x5C3820, 0.09f, 0.010f, -0.126f)
+        val front = CITY_FRONT + 0.036f
+        root.part(palette.box(0.36f, 0.024f, 0.004f), palette.glass(0xC9A24B), 0f, -0.106f, front)
+        letters("THEY REMEMBER", -0.106f, front + 0.003f)
+        for (x in listOf(-0.165f, 0.165f)) root.part(palette.ball(0.004f), palette.glass(0x8A6D2F), x, -0.106f, front + 0.002f)
+    }
+
+    /** Small raised letters, three blocks wide and five tall. */
+    private fun letters(text: String, y: Float, z: Float) {
+        val shapes = mapOf(
+            'T' to "111010010010010", 'H' to "101101111101101", 'E' to "111100110100111",
+            'Y' to "101101010010010", 'R' to "110101110101101", 'M' to "101111111101101",
+            'B' to "110101110101110",
+        )
+        val dot = 0.0030f
+        val ink = palette.lit(0x33230F)
+        var x = -(text.length * 4 - 1) * dot / 2
+        for (letter in text) {
+            shapes[letter]?.forEachIndexed { i, bit ->
+                if (bit == '1') root.part(palette.box(dot, dot, 0.002f), ink, x + (i % 3) * dot + dot / 2, y + (2 - i / 3) * dot, z)
+            }
+            x += 4 * dot
         }
     }
 
@@ -191,6 +228,8 @@ class Art(private val root: Entity, private val palette: Palette) {
         root.part(palette.cone(0.016f, 0.016f), iron, x, 0.132f, z)
         lampsOn.part(palette.ball(0.011f), palette.glow(0xFFE9A8), x, 0.117f, z)
         lampsOff.part(palette.ball(0.011f), palette.lit(0xE8EEF2), x, 0.117f, z)
+        lampsOn.part(palette.rod(0.0006f, 0.075f), palette.veil(0xFFC766, 0.18f), x, 0.0056f, z)
+        lampsOn.part(palette.rod(0.0006f, 0.040f), palette.veil(0xFFD98A, 0.24f), x, 0.0064f, z)
     }
 
     private fun garden() {

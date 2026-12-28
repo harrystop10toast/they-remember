@@ -40,7 +40,7 @@ object Rules {
     // 5 Time
     const val START_HOUR = 10f
     const val DAY_SECONDS_PER_HOUR = 7.5f
-    const val NIGHT_SPEEDUP = 4f
+    const val NIGHT_SPEEDUP = 2f
     const val MORNING_HOUR = 6f
     const val PAPER_HOUR = 8f
     const val NIGHT_HOUR = 22f

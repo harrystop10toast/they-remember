@@ -49,6 +49,13 @@ class Palette {
         UnlitMaterial.create(BlendingMode.OPAQUE).apply { setBaseColor(rgb(hex)) }
     }
 
+    private val veils = HashMap<Pair<Int, Float>, UnlitMaterial>()
+
+    /** A see-through wash of one colour: shadows and pools of lamplight. */
+    fun veil(hex: Int, alpha: Float): UnlitMaterial = veils.getOrPut(hex to alpha) {
+        UnlitMaterial.create(BlendingMode.TRANSPARENT).apply { setBaseColor(Color4(((hex shr 16) and 255) / 255f, ((hex shr 8) and 255) / 255f, (hex and 255) / 255f, alpha)) }
+    }
+
     fun box(w: Float, h: Float, d: Float) = boxes.getOrPut(listOf(w, h, d)) {
         MeshResource.createBox(Vector3(w, h, d), minOf(w, h, d) * 0.15f)
     }

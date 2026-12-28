@@ -17,7 +17,7 @@ val ROADS_DOWN = listOf(-1.45f, -0.70f, 0.70f, 1.45f)
  * The city round the square: streets, houses, towers and street furniture. Scenery only;
  * the rules never look at it. [lights] is shown from dusk till morning.
  */
-class City(root: Entity, private val palette: Palette, lights: Entity) {
+class City(root: Entity, private val palette: Palette, lights: List<Entity>) {
     /** A building that a storm can cut down and builders can put back up. */
     class Block(val x: Float, val z: Float, val height: Float) {
         val parts = mutableListOf<Batch.Part>()
@@ -25,7 +25,9 @@ class City(root: Entity, private val palette: Palette, lights: Entity) {
 
     val blocks = mutableListOf<Block>()
     private val solid = Batch("city")
-    private val lit = Batch("citylights")
+    /** The first wave holds the street lamps; the other two are people coming home. */
+    private val lit = List(3) { Batch("citylights$it-") }
+    private val evening = Random(5)
     private var building: Block? = null
     private val random = Random(23)
     private val asphalt = palette.lit(0x2F3134)
@@ -39,7 +41,7 @@ class City(root: Entity, private val palette: Palette, lights: Entity) {
         buildings()
         furniture()
         solid.flush(root)
-        lit.flush(lights)
+        lit.forEachIndexed { i, batch -> batch.flush(lights[i]) }
     }
 
     private fun box(material: Material, w: Float, h: Float, d: Float, x: Float, y: Float, z: Float, roll: Float = 0f) {
@@ -47,8 +49,8 @@ class City(root: Entity, private val palette: Palette, lights: Entity) {
         building?.parts?.add(part)
     }
 
-    private fun window(material: Material, w: Float, h: Float, d: Float, x: Float, y: Float, z: Float) {
-        val part = lit.box(material, w, h, d, x, y, z)
+    private fun window(material: Material, w: Float, h: Float, d: Float, x: Float, y: Float, z: Float, wave: Int = 0) {
+        val part = lit[wave].box(material, w, h, d, x, y, z)
         building?.parts?.add(part)
     }
 
@@ -59,6 +61,11 @@ class City(root: Entity, private val palette: Palette, lights: Entity) {
 
     private fun ball(material: Material, radius: Float, x: Float, y: Float, z: Float) =
         shape(Shape.BALL, material, radius * 2, radius, x, y, z)
+
+    private fun shade(w: Float, d: Float, x: Float, z: Float) {
+        box(palette.veil(0x000000, 0.16f), w + 0.020f, 0.001f, d + 0.022f, x, 0.0012f, z + 0.004f)
+        box(palette.veil(0x000000, 0.18f), w + 0.008f, 0.001f, d + 0.010f, x, 0.0020f, z + 0.002f)
+    }
 
     private fun standing(x: Float, z: Float, height: Float, draw: () -> Unit) {
         val block = Block(x, z, height)
@@ -127,6 +134,7 @@ class City(root: Entity, private val palette: Palette, lights: Entity) {
     }
 
     private fun block(x: Float, z: Float, w: Float, d: Float, h: Float) {
+        shade(w, d, x, z)
         val walls = listOf(0x8C4A3C, 0xA9A59C, 0xB7A48B, 0x6F747A, 0xC4BBAA, 0x7B5E4E)
         box(palette.lit(walls[random.nextInt(walls.size)]), w, h, d, x, h / 2, z)
         box(kerb, w + 0.006f, 0.007f, d + 0.006f, x, h + 0.002f, z)
@@ -134,7 +142,12 @@ class City(root: Entity, private val palette: Palette, lights: Entity) {
         var y = 0.028f
         while (y < h - 0.016f) {
             box(palette.glass(0x55697A), w * 0.88f, 0.018f, 0.002f, x, y, z + d / 2 + 0.001f)
-            if (random.nextInt(3) == 0) window(palette.glow(0xF2D79A), w * 0.3f, 0.016f, 0.001f, x - w * 0.25f + random.nextInt(3) * w * 0.25f, y, z + d / 2 + 0.003f)
+            val first = random.nextInt(3) == 0
+            if (first || evening.nextBoolean()) {
+                val pane = if (first) random.nextInt(3) else evening.nextInt(3)
+                window(palette.glow(0xF2D79A), w * 0.3f, 0.016f, 0.001f, x - w * 0.25f + pane * w * 0.25f, y, z + d / 2 + 0.003f,
+                    wave = evening.nextInt(3))
+            }
             y += 0.046f
         }
     }
@@ -142,11 +155,16 @@ class City(root: Entity, private val palette: Palette, lights: Entity) {
     private fun tower(x: Float, z: Float, h: Float) {
         val glass = palette.glass(if (random.nextBoolean()) 0x4F6B80 else 0x3D5560)
         val steel = palette.lit(0xB9BEC2)
+        shade(0.12f, 0.10f, x, z)
         box(glass, 0.12f, h, 0.10f, x, h / 2, z)
         var y = 0.05f
         while (y < h) {
             box(steel, 0.123f, 0.004f, 0.103f, x, y, z)
-            if (random.nextInt(3) == 0) window(palette.glow(0xCFE3F2), 0.03f + random.nextFloat() * 0.05f, 0.018f, 0.001f, x, y - 0.02f, z + 0.0515f)
+            val first = random.nextInt(3) == 0
+            if (first || evening.nextBoolean()) {
+                val wide = 0.03f + (if (first) random.nextFloat() else evening.nextFloat()) * 0.05f
+                window(palette.glow(0xCFE3F2), wide, 0.018f, 0.001f, x, y - 0.02f, z + 0.0515f, wave = evening.nextInt(3))
+            }
             y += 0.065f
         }
         box(steel, 0.07f, 0.022f, 0.055f, x, h + 0.011f, z)
@@ -156,6 +174,7 @@ class City(root: Entity, private val palette: Palette, lights: Entity) {
 
     private fun gabled(x: Float, z: Float) {
         val wall = palette.lit(if (random.nextBoolean()) 0xC9C0AE else 0x8E6A55)
+        shade(0.13f, 0.10f, x, z)
         box(wall, 0.13f, 0.065f, 0.10f, x, 0.0325f, z)
         val tiles = palette.lit(0x4A4643)
         box(tiles, 0.079f, 0.007f, 0.112f, x - 0.033f, 0.082f, z, 0.50f)
@@ -164,7 +183,7 @@ class City(root: Entity, private val palette: Palette, lights: Entity) {
         box(frame, 0.024f, 0.040f, 0.002f, x, 0.020f, z + 0.051f)
         for (dx in listOf(-0.040f, 0.040f)) {
             box(palette.glass(0x55697A), 0.028f, 0.024f, 0.002f, x + dx, 0.040f, z + 0.051f)
-            window(palette.glow(0xF2D79A), 0.022f, 0.018f, 0.001f, x + dx, 0.040f, z + 0.053f)
+            window(palette.glow(0xF2D79A), 0.022f, 0.018f, 0.001f, x + dx, 0.040f, z + 0.053f, wave = evening.nextInt(3))
         }
     }
 
@@ -192,6 +211,8 @@ class City(root: Entity, private val palette: Palette, lights: Entity) {
         shape(Shape.ROD, iron, 0.10f, 0.0022f, x, 0.05f, z)
         box(paint, 0.012f, 0.004f, 0.008f, x, 0.101f, z)
         window(palette.glow(0xFFE2A0), 0.011f, 0.003f, 0.007f, x, 0.098f, z)
+        lit[0].add(Shape.ROD, palette.veil(0xFFC766, 0.16f), x, 0.0052f, z, 0.13f, 0.0006f, 0.13f)
+        lit[0].add(Shape.ROD, palette.veil(0xFFD98A, 0.22f), x, 0.0058f, z, 0.070f, 0.0006f, 0.070f)
     }
 
     private fun trashCan(x: Float, z: Float) {

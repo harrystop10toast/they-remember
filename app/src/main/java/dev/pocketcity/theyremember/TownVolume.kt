@@ -54,7 +54,8 @@ fun TownVolume() {
     val height = converter.dpToLength(VOLUME_H, LengthUnit.Meters)
     val depth = converter.dpToLength(VOLUME_D, LengthUnit.Meters)
     val rootScale = minOf(width / 4.20f, height / 0.85f, depth / 3.20f)
-    val groundY = -height / 2 + 0.05f * height
+    // Room underneath for the model's base.
+    val groundY = -height / 2 + 0.14f * rootScale
     // The city grows backwards from the square, so its middle is not the middle of the volume.
     val cityZ = -(CITY_FRONT + CITY_BACK) / 2 * rootScale
 
