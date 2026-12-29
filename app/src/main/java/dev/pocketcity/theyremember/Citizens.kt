@@ -210,13 +210,20 @@ class Citizens(private val root: Entity, private val palette: Palette, private v
     private fun figure(shirt: Int, legs: Int, hair: Int, bulk: Float): Figure {
         val body = root.group()
         val shape = body.group()
-        for (x in listOf(-0.006f, 0.006f)) shape.part(palette.box(0.008f, 0.022f, 0.009f), palette.lit(legs), x, 0.011f, 0f)
-        shape.part(palette.box(0.024f, 0.026f, 0.014f), palette.lit(shirt), y = 0.035f)
-        shape.part(palette.box(0.017f, 0.017f, 0.016f), palette.lit(0xD9A882), y = 0.057f)
-        shape.part(palette.box(0.019f, 0.007f, 0.018f), palette.lit(hair), y = 0.068f)
-        shape.part(palette.box(0.006f, 0.022f, 0.008f), palette.lit(shirt), -0.016f, 0.034f, 0f)
+        val skin = palette.lit(0xD9A882)
+        for (x in listOf(-0.006f, 0.006f)) {
+            shape.part(palette.soft(0.008f, 0.022f, 0.009f), palette.lit(legs), x, 0.012f, 0f)
+            shape.part(palette.soft(0.009f, 0.005f, 0.013f), palette.lit(0x26211E), x, 0.0025f, 0.002f)
+        }
+        shape.part(palette.soft(0.024f, 0.028f, 0.015f), palette.lit(shirt), y = 0.035f)
+        shape.part(palette.ball(0.0100f), skin, y = 0.058f)
+        shape.part(palette.ball(0.0104f), palette.lit(hair), 0f, 0.0625f, -0.0022f).scaled(1.02f, 0.82f, 1f)
+        for (x in listOf(-0.0036f, 0.0036f)) shape.part(palette.ball(0.0014f), palette.lit(0x1C1A18), x, 0.0585f, 0.0093f)
+        shape.part(palette.soft(0.006f, 0.022f, 0.008f), palette.lit(shirt), -0.016f, 0.034f, 0f)
+        shape.part(palette.ball(0.0034f), skin, -0.016f, 0.021f, 0f)
         val arm = shape.group(0.016f, 0.045f, 0f)
-        arm.part(palette.box(0.006f, 0.022f, 0.008f), palette.lit(shirt), 0f, -0.011f, 0f)
+        arm.part(palette.soft(0.006f, 0.022f, 0.008f), palette.lit(shirt), 0f, -0.011f, 0f)
+        arm.part(palette.ball(0.0034f), skin, 0f, -0.024f, 0f)
         body.scaled(bulk * SIZE, bulk * SIZE, bulk * SIZE)
         return Figure(body, arm)
     }

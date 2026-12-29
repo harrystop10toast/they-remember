@@ -73,12 +73,23 @@ class Traffic(private val root: Entity, private val palette: Palette, private va
         for (lane in lanes) repeat(2) { i ->
             val body = root.group()
             val colour = colours[random.nextInt(colours.size)]
-            body.part(palette.box(0.066f, 0.014f, 0.030f), palette.glass(colour), y = 0.015f)
-            body.part(palette.box(0.034f, 0.012f, 0.028f), palette.glass(0x26333D), -0.004f, 0.027f, 0f)
-            body.part(palette.box(0.030f, 0.003f, 0.029f), palette.glass(colour), -0.004f, 0.034f, 0f)
-            val tyre = palette.lit(0x141416)
-            for (wx in listOf(-0.021f, 0.021f)) body.part(palette.box(0.014f, 0.014f, 0.034f), tyre, wx, 0.007f, 0f)
-            body.part(palette.box(0.002f, 0.005f, 0.022f), palette.glow(0xFFF2C0), 0.034f, 0.016f, 0f)
+            val paint = palette.metal(colour)
+            val glass = palette.glass(0x1E2B36)
+            val trim = palette.lit(0x141416)
+            body.part(palette.soft(0.068f, 0.015f, 0.031f), paint, y = 0.0155f)
+            body.part(palette.soft(0.038f, 0.015f, 0.028f), glass, -0.005f, 0.027f, 0f)
+            body.part(palette.soft(0.030f, 0.005f, 0.029f), paint, -0.006f, 0.0345f, 0f)
+            body.part(palette.box(0.002f, 0.012f, 0.0292f), paint, -0.005f, 0.027f, 0f) // door pillar
+            for (end in listOf(-0.034f, 0.034f)) body.part(palette.soft(0.005f, 0.006f, 0.030f), trim, end, 0.010f, 0f)
+            val hub = palette.metal(0xC8CCD0)
+            for (wx in listOf(-0.021f, 0.021f)) for (wz in listOf(-0.0145f, 0.0145f)) {
+                body.part(palette.rod(0.006f, 0.0075f), trim, wx, 0.0075f, wz).turned(0f, 1.5708f)
+                body.part(palette.rod(0.0068f, 0.0032f), hub, wx, 0.0075f, wz).turned(0f, 1.5708f)
+            }
+            for (side in listOf(-0.0095f, 0.0095f)) {
+                body.part(palette.box(0.002f, 0.005f, 0.006f), palette.glow(0xFFF2C0), 0.0345f, 0.017f, side)
+                body.part(palette.box(0.002f, 0.004f, 0.006f), palette.glow(0xD0261E), -0.0345f, 0.017f, side)
+            }
             val beacon = body.part(palette.ball(0.009f), palette.glow(0xFF2A1F), 0f, 0.045f, 0f)
             beacon.enabled = false
             body.scaled(1.5f, 1.15f, 1.15f)

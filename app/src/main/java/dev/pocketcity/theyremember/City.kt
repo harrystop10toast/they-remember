@@ -28,6 +28,8 @@ class City(root: Entity, private val palette: Palette, lights: List<Entity>) {
     /** The first wave holds the street lamps; the other two are people coming home. */
     private val lit = List(3) { Batch("citylights$it-") }
     private val evening = Random(5)
+    /** For trimmings only, so that adding some does not move any building. */
+    private val detail = Random(9)
     private var building: Block? = null
     private val random = Random(23)
     private val asphalt = palette.lit(0x2F3134)
@@ -77,6 +79,14 @@ class City(root: Entity, private val palette: Palette, lights: List<Entity>) {
 
     private fun streets() {
         val depth = CITY_FRONT - CITY_BACK
+        val pavement = palette.lit(0xAEABA2)
+        // Pavements sit just under the roads, which cover them where they cross.
+        for (z in ROADS_ACROSS) for (side in listOf(-0.046f, 0.046f)) {
+            box(pavement, CITY_HALF * 2 - 0.02f, 0.0024f, 0.016f, 0f, 0.0013f, z + side)
+        }
+        for (x in ROADS_DOWN) for (side in listOf(-0.059f, 0.059f)) {
+            box(pavement, 0.016f, 0.0024f, depth - 0.02f, x + side, 0.0013f, CITY_BACK + depth / 2)
+        }
         for (z in ROADS_ACROSS) {
             box(asphalt, CITY_HALF * 2 - 0.02f, 0.003f, 0.075f, 0f, 0.0014f, z)
             var x = -CITY_HALF + 0.05f
@@ -148,7 +158,32 @@ class City(root: Entity, private val palette: Palette, lights: List<Entity>) {
                 window(palette.glow(0xF2D79A), w * 0.3f, 0.016f, 0.001f, x - w * 0.25f + pane * w * 0.25f, y, z + d / 2 + 0.003f,
                     wave = evening.nextInt(3))
             }
+            for (side in listOf(-1f, 1f)) {
+                box(palette.glass(0x4C5E6E), 0.002f, 0.018f, d * 0.72f, x + side * (w / 2 + 0.001f), y, z)
+                if (detail.nextInt(4) == 0) window(palette.glow(0xF2D79A), 0.001f, 0.016f, d * 0.24f,
+                    x + side * (w / 2 + 0.003f), y, z + (detail.nextInt(3) - 1) * d * 0.24f, wave = detail.nextInt(3))
+            }
+            box(kerb, w * 0.92f, 0.003f, 0.005f, x, y - 0.011f, z + d / 2 + 0.002f) // sill
+            var post = -w * 0.22f
+            while (post <= w * 0.23f) {
+                box(frame, 0.003f, 0.018f, 0.001f, x + post, y, z + d / 2 + 0.0025f)
+                post += w * 0.22f
+            }
             y += 0.046f
+        }
+        // A door, sometimes under a shop awning.
+        box(frame, 0.026f, 0.020f, 0.003f, x, 0.010f, z + d / 2 + 0.002f)
+        if (detail.nextInt(3) > 0) {
+            val cloth = listOf(0x8E3B36, 0x2F5D62, 0xC08A2D, 0x4B6340)[detail.nextInt(4)]
+            box(palette.lit(cloth), w * 0.7f, 0.004f, 0.018f, x, 0.0215f, z + d / 2 + 0.009f)
+        }
+        // Corner stones and what people keep on flat roofs.
+        for (side in listOf(-1f, 1f)) box(kerb, 0.006f, h, 0.006f, x + side * w / 2, h / 2, z + d / 2)
+        if (detail.nextInt(3) == 0) {
+            shape(Shape.ROD, palette.lit(0x6E4F38), 0.022f, 0.014f, x + w * 0.22f, h + 0.022f, z)
+            shape(Shape.CONE, iron, 0.010f, 0.015f, x + w * 0.22f, h + 0.038f, z)
+        } else {
+            box(palette.metal(0xAEB4B8), 0.022f, 0.012f, 0.018f, x + w * 0.22f, h + 0.012f, z + d * 0.15f)
         }
     }
 
@@ -167,6 +202,12 @@ class City(root: Entity, private val palette: Palette, lights: List<Entity>) {
             }
             y += 0.065f
         }
+        for (dx in listOf(-0.060f, -0.020f, 0.020f, 0.060f)) box(steel, 0.003f, h, 0.003f, x + dx, h / 2, z + 0.051f)
+        for (dz in listOf(-0.017f, 0.017f)) for (side in listOf(-0.061f, 0.061f)) {
+            box(steel, 0.003f, h, 0.003f, x + side, h / 2, z + dz)
+        }
+        box(frame, 0.050f, 0.026f, 0.004f, x, 0.013f, z + 0.052f) // lobby
+        box(steel, 0.064f, 0.004f, 0.022f, x, 0.029f, z + 0.060f)
         box(steel, 0.07f, 0.022f, 0.055f, x, h + 0.011f, z)
         shape(Shape.ROD, iron, 0.055f, 0.0018f, x, h + 0.048f, z)
         window(palette.glow(0xFF4033), 0.007f, 0.007f, 0.007f, x, h + 0.078f, z)
@@ -239,5 +280,8 @@ class City(root: Entity, private val palette: Palette, lights: List<Entity>) {
         shape(Shape.ROD, palette.lit(0x54402F), 0.035f, 0.004f, x, 0.0175f, z)
         ball(palette.lit(0x47603A), 0.022f, x, 0.047f, z)
         ball(palette.lit(0x536E42), 0.016f, x + 0.010f, 0.058f, z)
+        ball(palette.lit(0x3C5432), 0.015f, x - 0.014f, 0.043f, z + 0.006f)
+        ball(palette.lit(0x5F7D48), 0.012f, x - 0.006f, 0.062f, z + 0.004f)
+        ball(palette.lit(0x47603A), 0.012f, x + 0.014f, 0.042f, z - 0.008f)
     }
 }

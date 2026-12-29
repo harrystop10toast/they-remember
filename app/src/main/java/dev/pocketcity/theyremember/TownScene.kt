@@ -39,7 +39,9 @@ class TownScene(context: Context, private val sfx: Sfx) {
     private val rays: Entity
     private var sparkle = 0f
     private val sunLight = Entity()
-    private val light = DirectionalLightComponent(Color4(1f, 0.97f, 0.92f, 1f), 2000f)
+    private val light = DirectionalLightComponent(Color4(1f, 0.97f, 0.92f, 1f), 2000f, true)
+    private val fillLight = Entity()
+    private val fill = DirectionalLightComponent(Color4(0.70f, 0.80f, 1f, 1f), 500f)
     private val sun = root.group()
     private val moon = root.group(0.30f, 0.55f, -0.30f)
     private val cloud = root.group(0.35f, 0.50f, 0.05f)
@@ -193,6 +195,10 @@ class TownScene(context: Context, private val sfx: Sfx) {
         }
         sunLight.components.set(light)
         root.addChild(sunLight)
+        fillLight.components.set(fill)
+        fillLight.components[TransformComponent::class.java]?.setQuaternion(
+            Quat(Vector3(0f, 1f, 0f), 2.3f) * Quat(Vector3(1f, 0f, 0f), -0.55f))
+        root.addChild(fillLight)
     }
 
     private fun touchable(entity: Entity, name: String, w: Float, h: Float, d: Float, up: Float = 0f) {
@@ -471,7 +477,8 @@ class TownScene(context: Context, private val sfx: Sfx) {
         val morning = ((9f - hour) / 3f).coerceIn(0f, 1f)
         val warm = maxOf(evening, morning)
         light.color = if (night) Color4(0.45f, 0.55f, 1f, 1f) else Color4(1f, 0.97f - 0.35f * warm, 0.92f - 0.6f * warm, 1f)
-        light.intensity = if (night) 110f else 2200f - 900f * warm
+        light.intensity = if (night) 110f else 1800f - 650f * warm
+        fill.intensity = if (night) 60f else 320f - 160f * warm
         // Light shines along -Z: tip it down, swinging with the sun.
         val swing = if (night) 0.6f else -x * 1.2f
         sunLight.components[TransformComponent::class.java]?.setQuaternion(

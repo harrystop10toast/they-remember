@@ -56,6 +56,23 @@ class Palette {
         UnlitMaterial.create(BlendingMode.TRANSPARENT).apply { setBaseColor(Color4(((hex shr 16) and 255) / 255f, ((hex shr 8) and 255) / 255f, (hex and 255) / 255f, alpha)) }
     }
 
+    /** A box with properly rounded edges, for car bodies and people. */
+    fun soft(w: Float, h: Float, d: Float) = softs.getOrPut(listOf(w, h, d)) {
+        MeshResource.createBox(Vector3(w, h, d), minOf(w, h, d) * 0.42f)
+    }
+
+    private val softs = HashMap<List<Float>, MeshResource>()
+    private val shiny = HashMap<Int, PhysicallyBasedMaterial>()
+
+    /** Polished metal and car paint: it picks up the sun and the room. */
+    fun metal(hex: Int): PhysicallyBasedMaterial = shiny.getOrPut(hex) {
+        PhysicallyBasedMaterial.create(BlendingMode.OPAQUE).apply {
+            setBaseColor(rgb(hex))
+            setRoughness(0.28f)
+            setMetallic(0.55f)
+        }
+    }
+
     fun box(w: Float, h: Float, d: Float) = boxes.getOrPut(listOf(w, h, d)) {
         MeshResource.createBox(Vector3(w, h, d), minOf(w, h, d) * 0.15f)
     }

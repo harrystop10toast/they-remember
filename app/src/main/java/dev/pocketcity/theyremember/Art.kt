@@ -199,7 +199,7 @@ class Art(private val root: Entity, private val palette: Palette) {
         f.part(palette.rod(0.010f, 0.082f), palette.lit(0xAFA797), y = 0.005f)
         f.part(palette.rod(0.036f, Rules.FOUNTAIN_RADIUS), palette.lit(stone), y = 0.022f)
         f.part(palette.rod(0.006f, 0.076f), palette.lit(0xE4DED0), y = 0.041f)
-        f.part(palette.rod(0.004f, 0.062f), palette.lit(0x5F8FA3), y = 0.0445f)
+        f.part(palette.rod(0.004f, 0.062f), palette.metal(0x5FA3C0), y = 0.0445f)
         f.part(palette.rod(0.040f, 0.010f), palette.lit(stone), y = 0.063f)
         f.part(palette.rod(0.008f, 0.028f), palette.lit(0xE4DED0), y = 0.084f)
         f.part(palette.rod(0.003f, 0.022f), palette.lit(0x9DC0CC), y = 0.089f)
@@ -214,6 +214,9 @@ class Art(private val root: Entity, private val palette: Palette) {
             tree.part(palette.ball(0.038f), leaf, 0f, 0.078f, 0f)
             tree.part(palette.ball(0.028f), palette.lit(0x5E7C45), -0.024f, 0.066f, 0.012f)
             tree.part(palette.ball(0.028f), leaf, 0.024f, 0.068f, -0.006f)
+            tree.part(palette.ball(0.024f), palette.lit(0x3F5C30), -0.006f, 0.064f, -0.022f)
+            tree.part(palette.ball(0.022f), palette.lit(0x6C8A4E), -0.008f, 0.102f, 0.010f)
+            tree.part(palette.ball(0.018f), palette.lit(0x5E7C45), 0.022f, 0.093f, 0.014f)
         } else {
             tree.part(palette.cone(0.070f, 0.038f), palette.lit(0x2F4F38), y = 0.075f)
             tree.part(palette.cone(0.058f, 0.030f), palette.lit(0x38593F), y = 0.104f)
