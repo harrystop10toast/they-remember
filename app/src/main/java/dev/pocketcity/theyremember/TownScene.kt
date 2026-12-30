@@ -39,7 +39,7 @@ class TownScene(context: Context, private val sfx: Sfx) {
     private val rays: Entity
     private var sparkle = 0f
     private val sunLight = Entity()
-    private val light = DirectionalLightComponent(Color4(1f, 0.97f, 0.92f, 1f), 2000f, true)
+    private val light = DirectionalLightComponent(Color4(1f, 0.97f, 0.92f, 1f), 2000f)
     private val fillLight = Entity()
     private val fill = DirectionalLightComponent(Color4(0.70f, 0.80f, 1f, 1f), 500f)
     private val sun = root.group()

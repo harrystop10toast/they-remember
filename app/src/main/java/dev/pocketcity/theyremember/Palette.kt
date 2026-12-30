@@ -11,6 +11,7 @@ import com.pico.spatial.core.ecs.resource.UnlitMaterial
 import com.pico.spatial.core.math.Color4
 import com.pico.spatial.core.math.Quat
 import com.pico.spatial.core.math.Vector3
+import java.util.IdentityHashMap
 
 fun rgb(hex: Int) = Color4(((hex shr 16) and 255) / 255f, ((hex shr 8) and 255) / 255f, (hex and 255) / 255f, 1f)
 
@@ -82,26 +83,70 @@ class Palette {
     fun rod(height: Float, radius: Float) = rods.getOrPut(height to radius) { MeshResource.createCylinder(height, radius) }
 }
 
+/**
+ * Looking a transform up and writing it are both slow enough to matter when hundreds of things
+ * move each frame, so remember each one and leave it alone when nothing has changed. Everything
+ * that moves an entity has to come through here, or what is remembered goes stale.
+ */
+private class Pose(val transform: TransformComponent?) {
+    var x = Float.NaN
+    var y = Float.NaN
+    var z = Float.NaN
+    var sx = Float.NaN
+    var sy = Float.NaN
+    var sz = Float.NaN
+    var yaw = Float.NaN
+    var pitch = Float.NaN
+    var roll = Float.NaN
+}
+
+private val poses = IdentityHashMap<Entity, Pose>()
+
+private fun Entity.pose() = poses.getOrPut(this) { Pose(components[TransformComponent::class.java]) }
+
 fun Entity.at(x: Float, y: Float, z: Float): Entity {
-    components[TransformComponent::class.java]?.setPosition(Vector3(x, y, z))
+    val pose = pose()
+    if (x != pose.x || y != pose.y || z != pose.z) {
+        pose.x = x
+        pose.y = y
+        pose.z = z
+        pose.transform?.setPosition(Vector3(x, y, z))
+    }
     return this
 }
 
 fun Entity.scaled(x: Float, y: Float, z: Float): Entity {
-    components[TransformComponent::class.java]?.setScaleVector(Vector3(x, y, z))
+    val pose = pose()
+    if (x != pose.sx || y != pose.sy || z != pose.sz) {
+        pose.sx = x
+        pose.sy = y
+        pose.sz = z
+        pose.transform?.setScaleVector(Vector3(x, y, z))
+    }
     return this
 }
 
 /** Turn about the up axis (yaw), then tip forward or back (pitch), in radians. */
 fun Entity.turned(yaw: Float, pitch: Float = 0f): Entity {
-    components[TransformComponent::class.java]?.setQuaternion(
-        Quat(Vector3(0f, 1f, 0f), yaw) * Quat(Vector3(1f, 0f, 0f), pitch))
+    val pose = pose()
+    if (yaw != pose.yaw || pitch != pose.pitch || pose.roll != 0f) {
+        pose.yaw = yaw
+        pose.pitch = pitch
+        pose.roll = 0f
+        pose.transform?.setQuaternion(Quat(Vector3(0f, 1f, 0f), yaw) * Quat(Vector3(1f, 0f, 0f), pitch))
+    }
     return this
 }
 
 /** Lean to the side, in radians. */
 fun Entity.rolled(roll: Float): Entity {
-    components[TransformComponent::class.java]?.setQuaternion(Quat(Vector3(0f, 0f, 1f), roll))
+    val pose = pose()
+    if (roll != pose.roll || pose.yaw != 0f || pose.pitch != 0f) {
+        pose.yaw = 0f
+        pose.pitch = 0f
+        pose.roll = roll
+        pose.transform?.setQuaternion(Quat(Vector3(0f, 0f, 1f), roll))
+    }
     return this
 }
 
