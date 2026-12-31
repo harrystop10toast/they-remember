@@ -1,6 +1,7 @@
 package dev.pocketcity.theyremember
 
 import android.util.Log
+import dev.pocketcity.core.Word
 import androidx.compose.runtime.mutableStateOf
 import com.pico.spatial.core.ecs.Entity
 import kotlin.math.abs
@@ -118,6 +119,7 @@ class Summons(
                 beam = 1f
                 saucer.enabled = true
                 citizens.gazette.note(Gazette.Story.ALIENS)
+                citizens.witness(0f, 0.1f, Word.FEAR, 0.7f)
                 citizens.sayAt(0f, 0.1f, "LOOK UP! That is NOT the Hand!")
                 sfx.play(Sound.SPARKLE)
             }
@@ -129,6 +131,7 @@ class Summons(
                 donut.enabled = true
                 sfx.play(Sound.WHOOSH, 0.6f, donutX)
                 citizens.gazette.note(Gazette.Story.DONUT)
+                citizens.witness(donutX, DONUT_Z, Word.AWE, 0.6f)
             }
             Summon.DUCK -> if (!duckOn) {
                 duckOn = true
@@ -137,6 +140,7 @@ class Summons(
                 duckVy = 0f
                 duck.enabled = true
                 citizens.gazette.note(Gazette.Story.DUCK)
+                citizens.witness(-0.5f, 0.17f, Word.FEAR, 0.6f)
                 sfx.play(Sound.HONK)
             }
             Summon.METEOR -> if (meteorOn <= 0f) {
@@ -146,6 +150,7 @@ class Summons(
                 meteor.enabled = true
                 sfx.play(Sound.SCREAM)
                 citizens.gazette.note(Gazette.Story.METEOR)
+                citizens.witness(meteorX, meteorZ, Word.FEAR, 0.7f)
             }
             Summon.COWS -> if (cows.none { it.body.enabled }) {
                 cows.forEachIndexed { i, cow ->
@@ -159,11 +164,13 @@ class Summons(
                     cow.body.at(cow.x, 2f, cow.z).turned(particles.spread(3.1f))
                 }
                 citizens.gazette.note(Gazette.Story.COWS)
+                citizens.witness(-0.3f, 0.1f, Word.FEAR, 0.5f)
             }
             Summon.QUAKE -> if (quake <= 0f) {
                 quake = 5f
                 tremor = 0f
                 citizens.gazette.note(Gazette.Story.QUAKE)
+                citizens.witness(0f, 0.1f, Word.FEAR, 0.6f)
                 citizens.sayAt(0f, 0.2f, "The ground! THE GROUND!")
             }
             Summon.TYPHOON -> god.summonStorm()

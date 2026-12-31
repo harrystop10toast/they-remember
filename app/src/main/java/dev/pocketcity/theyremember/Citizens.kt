@@ -3,6 +3,8 @@ package dev.pocketcity.theyremember
 import android.util.Log
 import androidx.compose.runtime.mutableStateMapOf
 import com.pico.spatial.core.ecs.Entity
+import dev.pocketcity.core.Rumours
+import dev.pocketcity.core.Word
 import kotlin.math.abs
 import kotlin.math.cos
 import kotlin.math.atan2
@@ -291,6 +293,64 @@ class Citizens(private val root: Entity, private val palette: Palette, private v
         person.figure.put(x, z, yaw, if (moving) abs(sin(clock * speed * 220f)) * 0.004f else 0f)
     }
 
+    /** Who is saying what about the Hand, shown as a light over each head. */
+    private val rumours by lazy { Rumours(people.size) }
+
+    private class Mark(val fear: Entity, val awe: Entity)
+
+    private val marks by lazy {
+        people.map {
+            fun light(hex: Int) = root.group().also { mark ->
+                mark.part(palette.ball(0.013f), palette.glow(hex), y = 0.076f)
+                mark.part(palette.rod(0.0006f, 0.042f), palette.veil(hex, 0.55f), y = 0.0062f)
+                mark.enabled = false
+            }
+            Mark(light(FEAR_COLOUR), light(AWE_COLOUR))
+        }
+    }
+
+    /** Someone in the air tells nobody. */
+    private fun spots() = people.map {
+        if (it.loose) Rumours.Spot(99f, 99f) else Rumours.Spot(it.figure.x, it.figure.z)
+    }
+
+    /** The Hand did something here, and whoever is within [reach] saw it. */
+    fun witness(x: Float, z: Float, word: Word, reach: Float = 0.40f) {
+        rumours.see(x, z, word, reach, people.map { Rumours.Spot(it.figure.x, it.figure.z) })
+        Log.i(TAG, "witness $word scared=${scared()} amazed=${amazed()}")
+    }
+
+    fun scared() = rumours.count(Word.FEAR)
+    fun amazed() = rumours.count(Word.AWE)
+    fun sleepOnIt() = rumours.clear()
+
+    private fun gossiping(dt: Float, particles: Particles) {
+        for (telling in rumours.step(dt, spots())) {
+            val from = people[telling.from].figure
+            val to = people[telling.to].figure
+            val word = rumours.word(telling.from) ?: continue
+            if (telling.argued) {
+                sayAt(to.x, to.z, listOf("That is NOT what I heard!", "No no no. You've got it all wrong.").random(random))
+                continue
+            }
+            // A thread of light from the teller to the told.
+            val colour = if (word == Word.FEAR) FEAR_COLOUR else AWE_COLOUR
+            for (i in 0..9) {
+                val t = i / 9f
+                particles.emit(colour, from.x + (to.x - from.x) * t, 0.055f + sin(t * 3.14f) * 0.05f,
+                    from.z + (to.z - from.z) * t, 0f, 0.012f, 0f, 0f, 0.5f + t * 0.5f, 0.9f)
+            }
+        }
+        people.forEachIndexed { i, person ->
+            val word = rumours.word(i)
+            val mark = marks[i]
+            mark.fear.enabled = word == Word.FEAR
+            mark.awe.enabled = word == Word.AWE
+            val shown = when (word) { Word.FEAR -> mark.fear; Word.AWE -> mark.awe; null -> return@forEachIndexed }
+            shown.at(person.figure.x, person.y + 0.004f * sin(clock * 4f + i), person.figure.z)
+        }
+    }
+
     fun all(): List<Loose> = people
     fun loose(index: Int): Loose? = people.getOrNull(index)
 
@@ -310,12 +370,15 @@ class Citizens(private val root: Entity, private val palette: Palette, private v
     fun rescued(thing: Loose) {
         val person = thing as? Person ?: return
         person.feeling += 3
+        witness(person.x, person.z, Word.AWE, 0.5f)
         gazette.note(Gazette.Story.RESCUE, person.name)
         say(person.figure, "${person.name}: You SAVED me!", 3f, urgent = true)
     }
 
     fun grabbed(thing: Loose) {
         val person = thing as? Person ?: return
+        // Picked up mid-story: what happens to them next is all they will talk about.
+        rumours.forget(people.indexOf(person))
         when {
             person.feeling < 0 -> say(person.figure, "${person.name}: NOT AGAIN!", 2f, urgent = true)
             person.feeling > 0 -> say(person.figure, "${person.name}: Up we go, friend!", 2f, urgent = true)
@@ -344,6 +407,7 @@ class Citizens(private val root: Entity, private val palette: Palette, private v
         fear = 0
         awe = 0
         lastDeed = null
+        rumours.clear()
         gazette.clear()
         for (person in people) {
             person.feeling = 0
@@ -561,6 +625,7 @@ class Citizens(private val root: Entity, private val palette: Palette, private v
         }
         if (rage > 0f) rampage(dt)
         chatter(dt)
+        gossiping(dt, particles)
         for (i in 0 until SLOTS) {
             if (left[i] > 0f) {
                 left[i] -= dt
@@ -656,6 +721,8 @@ class Citizens(private val root: Entity, private val palette: Palette, private v
 
     companion object {
         const val SLOTS = 3
+        private const val FEAR_COLOUR = 0xFF3B30
+        private const val AWE_COLOUR = 0xFFC933
         private const val RALLY = 6
         private const val SIZE = 0.68f
         private const val RAGE_SECONDS = 11f

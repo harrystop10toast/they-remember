@@ -1,6 +1,7 @@
 package dev.pocketcity.theyremember
 
 import android.util.Log
+import dev.pocketcity.core.Word
 import androidx.compose.runtime.mutableStateOf
 import com.pico.spatial.core.ecs.CollisionComponent
 import com.pico.spatial.core.ecs.Entity
@@ -205,6 +206,8 @@ class God(
         citizens.remember(it.thing, thrown)
         // Handling the fire engine and the bus is help, not mischief.
         if (others(it.name) == null) {
+            if (thrown) citizens.witness(it.x, it.z, Word.FEAR)
+            else if (it.thing is Citizens.Townsperson) citizens.witness(it.x, it.z, Word.AWE, 0.30f)
             citizens.deed(if (thrown) { if (it.thing is Citizens.Townsperson) Deed.THREW_PERSON else Deed.THREW_CAR } else Deed.GENTLE)
         }
         if (thrown) sfx.play(Sound.BOING, 0.8f, it.x)
@@ -239,6 +242,7 @@ class God(
         funnel.enabled = true
         sfx.play(Sound.WHOOSH)
         citizens.deed(Deed.TYPHOON)
+        citizens.witness(x, 0.1f, Word.FEAR, 0.6f)
         Log.i(TAG, "typhoon")
     }
 

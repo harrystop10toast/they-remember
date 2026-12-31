@@ -45,6 +45,10 @@ private fun clockText(world: World): String {
     return "Day %d  %02d:%02d".format(world.day, world.hour.toInt(), minutes)
 }
 
+/** The count beside the clock, once anyone is talking. */
+private fun rumourText(scared: Int, amazed: Int) =
+    if (scared + amazed == 0) "" else "  \u00b7  $scared scared, $amazed amazed"
+
 @Composable
 fun TownVolume() {
     val context = LocalContext.current
@@ -153,12 +157,13 @@ fun TownVolume() {
                 scene.showGuide(guide.value == GuideStep.DROP_GUS)
                 scene.draw(sim.world, dt, hand.cakeGhost)
                 bubbles.update(sim.world, dt, if (scene.comedy.cards.any { it != null }) 0.25f else 0f)
-                clock.value = clockText(sim.world)
+                clock.value = clockText(sim.world) + rumourText(scene.citizens.scared(), scene.citizens.amazed())
                 if (sim.world.day != loggedDay) {
                     if (loggedDay != 0) {
                         scene.citizens.gazette.newDay()
                         orders.newDay()
-                        scene.monument.night()
+                        scene.monument.night(scene.citizens.scared(), scene.citizens.amazed())
+                        scene.citizens.sleepOnIt()
                         scene.emergencies.expect(orders.wantsFire)
                     }
                     loggedDay = sim.world.day

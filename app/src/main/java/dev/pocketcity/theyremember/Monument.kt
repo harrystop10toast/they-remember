@@ -212,7 +212,10 @@ class Monument(
     }
 
     /** A new morning: the townspeople have been at work. */
-    fun night() {
+    fun night(scared: Int, amazed: Int) {
+        // What the city is saying by morning weighs as much as what was done.
+        todayBad += (scared + 2) / 3
+        todayGood += (amazed + 2) / 3
         // A day with nothing done lets the moss in.
         moss = if (todayGood + todayBad == 0) minOf(3, moss + 1) else maxOf(0, moss - 2)
         good += todayGood

@@ -1,6 +1,7 @@
 package dev.pocketcity.theyremember
 
 import android.util.Log
+import dev.pocketcity.core.Word
 import androidx.compose.runtime.mutableStateOf
 import com.pico.spatial.core.ecs.Entity
 import kotlin.math.abs
@@ -152,6 +153,7 @@ class Emergencies(
             end(site)
             site.taken = false
             citizens.gazette.note(Gazette.Story.FIRE_OUT)
+            citizens.witness(site.x, site.z, Word.AWE, 0.7f)
             citizens.sayAt(site.x, site.z, "It's out! Three cheers for the Hand!")
             sfx.play(Sound.CHIME, 1f, site.x)
         } else if (burnLeft <= 0f) {
@@ -193,6 +195,7 @@ class Emergencies(
                 smash(bus.x, bus.z)
             } else {
                 citizens.gazette.note(Gazette.Story.BUS_STOPPED)
+                citizens.witness(bus.x, bus.z, Word.AWE, 0.6f)
                 citizens.sayAt(bus.x, bus.z, "Bus driver: Oh thank goodness. THANK you.")
                 sfx.play(Sound.CHIME, 1f, bus.x)
             }
